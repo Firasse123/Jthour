@@ -195,16 +195,6 @@ export const slides: Slide[] = [
 
   /* ---------------- CLOSING ---------------- */
   {
-    id: "takeaways", kind: "takeaways", section: 9, speaker: "Youssef", title: "Key takeaways.",
-    data: { items: [
-      "The capital already exists: it's sent home every year.",
-      "Jthour turns attachment into zero-interest loans.",
-      "Licensed partners select and collect. Lenders see everything.",
-      "A fee on every loan: more impact means more revenue.",
-    ] },
-    notes: "If you remember four things: the capital exists, Jthour turns attachment into zero-interest loans, licensed partners make it safe, and our revenue grows with our impact.",
-  },
-  {
     id: "closing", steps: 1, kind: "closing", section: 9, speaker: "Youssef", title: "Fifty people said yes.",
     text: "She doesn't need a bank that said no. She needs fifty people from Kasserine who say yes.",
     notes: "Let's go back to Amira. She doesn't need a bank that said no. (Next: fifty lenders light up.) She needs fifty people from Kasserine who say yes. That's Jthour. We're not asking people to donate. We're asking them to invest in their roots.",
