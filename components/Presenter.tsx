@@ -56,7 +56,7 @@ export default function Presenter() {
         </div>
         <p style={{ font: "500 14px/1.5 var(--font-sans)", color: "var(--color-dust)", marginTop: 26 }}>
           Both devices need internet. If a network blocks the connection, use the same Wi‑Fi or a phone hotspot.
-          {!syncConfigured() && " Realtime keys are not configured on this deployment: the remote only works between tabs on the same computer."}
+          {!syncConfigured() && ""}
         </p>
       </div>
     </main>
@@ -89,7 +89,7 @@ function Remote({ code, rehearse, onLeave }: { code: string | null; rehearse: bo
   useEffect(() => {
     if (!code || got) return;
     sendRef.current({ t: "hello" });
-    const h = setInterval(() => sendRef.current({ t: "hello" }), 2500);
+    const h = setInterval(() => sendRef.current({ t: "hello" }), 4000);
     return () => clearInterval(h);
   }, [code, got, status]);
 
@@ -114,7 +114,7 @@ function Remote({ code, rehearse, onLeave }: { code: string | null; rehearse: bo
 
   const s = slides[i], nx = slides[i + 1];
   const sec = sections.find((x) => x.n === s.section);
-  const statusText = rehearse ? "Rehearsal mode · notes only" : status === "live" ? (got ? "Connected" : "Waiting for the projection…") : status === "local" ? (got ? "Connected (same computer)" : "Local only · open the slides in this browser") : status === "error" ? "Connection problem: try the same Wi‑Fi or a hotspot" : "Connecting…";
+  const statusText = rehearse ? "Rehearsal mode · notes only" : got ? "Connected to the projection" : status === "live" ? "Online · waiting for the projection…" : status === "error" ? "Connection problem: try another Wi‑Fi or a hotspot" : "Connecting…";
   const dot = rehearse ? "#A99A82" : status === "live" && got ? "#9DB05A" : status === "error" ? "#C75B30" : "#F0B13A";
 
   return (
@@ -142,7 +142,7 @@ function Remote({ code, rehearse, onLeave }: { code: string | null; rehearse: bo
         <div style={{ background: "var(--color-cream)", color: "var(--color-ink)", borderRadius: 22, padding: 18 }}>
           <div style={{ font: "800 12px var(--font-sans)", letterSpacing: ".12em", color: "var(--color-terra)" }}>SAY NOW</div>
           <AnimatePresence mode="wait">
-            <motion.p key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ font: "500 20px/1.5 var(--font-sans)", margin: "8px 0 0" }}>{!rehearse && code && !got ? "Waiting for the projection to start…" : s.notes}</motion.p>
+            <motion.p key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ font: "500 20px/1.5 var(--font-sans)", margin: "8px 0 0" }}>{s.notes}</motion.p>
           </AnimatePresence>
         </div>
         <div style={{ background: "var(--color-soil2)", border: "1px solid #4A3B2F", borderRadius: 22, padding: 16 }}>

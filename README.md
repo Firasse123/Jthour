@@ -44,7 +44,7 @@ The survey slide uses `[X]` and `[Y]%` placeholders: replace them with your real
 
 ## Phone ↔ PC sync (environment variables)
 
-Vercel functions don't keep WebSockets open, so sync uses **Supabase Realtime** (broadcast channels, no table needed).
+Vercel functions don't keep WebSockets open, so sync goes through a realtime relay: **Supabase Realtime** when the two variables below are set, otherwise the free public **ntfy.sh** relay (no keys needed).
 
 | Variable | Where to find it |
 | --- | --- |
@@ -53,7 +53,7 @@ Vercel functions don't keep WebSockets open, so sync uses **Supabase Realtime** 
 
 Copy `.env.example` to `.env.local` for local development, and add the same two variables in
 Vercel → Project → Settings → Environment Variables, then redeploy.
-Without them, everything works except the remote, which then only syncs between tabs on the same computer.
+Without them, the remote still works through ntfy.sh. Supabase is the more robust option for a live presentation.
 
 ## Deploy on Vercel
 

@@ -28,7 +28,10 @@ function supa(): SupabaseClient | null {
   if (!client) client = createClient(url, key, { realtime: { params: { eventsPerSecond: 20 } } });
   return client;
 }
-export const syncConfigured = () => Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+export const syncConfigured = () => true; // Supabase if keys are set, otherwise the keyless ntfy.sh relay
+
+const ME = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random());
+const NTFY = "https://ntfy.sh";
 
 /**
  * Realtime sync over Supabase Realtime "broadcast" (no database table needed),
@@ -40,6 +43,7 @@ export function useSync(code: string | null, onMsg: (m: Msg) => void) {
   handler.current = onMsg;
   const chan = useRef<RealtimeChannel | null>(null);
   const bc = useRef<BroadcastChannel | null>(null);
+  const topic = useRef<string | null>(null);
 
   useEffect(() => {
     if (!code) { setStatus("off"); return; }
@@ -50,7 +54,25 @@ export function useSync(code: string | null, onMsg: (m: Msg) => void) {
     } catch { /* not supported */ }
 
     const s = supa();
-    if (!s) { setStatus("local"); }
+    let es: EventSource | null = null;
+    if (!s) {
+      // Keyless fallback: ntfy.sh public pub/sub (Server-Sent Events). The random session code keeps the topic private enough for slides.
+      setStatus("connecting");
+      try {
+        es = new EventSource(`${NTFY}/${name}/sse`);
+        es.onopen = () => setStatus("live");
+        es.onerror = () => setStatus(es && es.readyState === EventSource.CLOSED ? "error" : "connecting");
+        es.onmessage = (e) => {
+          try {
+            const ev = JSON.parse(e.data);
+            if (ev.event !== "message" || !ev.message) return;
+            const env = JSON.parse(ev.message) as { from: string; m: Msg };
+            if (env.from !== ME) handler.current(env.m);
+          } catch { /* ignore */ }
+        };
+        topic.current = name;
+      } catch { setStatus("local"); }
+    }
     else {
       setStatus("connecting");
       const ch = s.channel(name, { config: { broadcast: { self: false } } });
@@ -63,6 +85,7 @@ export function useSync(code: string | null, onMsg: (m: Msg) => void) {
       chan.current = ch;
     }
     return () => {
+      es?.close(); topic.current = null;
       bc.current?.close(); bc.current = null;
       if (chan.current && s) { s.removeChannel(chan.current); chan.current = null; }
     };
@@ -71,6 +94,7 @@ export function useSync(code: string | null, onMsg: (m: Msg) => void) {
   const send = (m: Msg) => {
     try { bc.current?.postMessage(m); } catch { /* ignore */ }
     chan.current?.send({ type: "broadcast", event: "msg", payload: m });
+    if (topic.current) fetch(`${NTFY}/${topic.current}`, { method: "POST", body: JSON.stringify({ from: ME, m }) }).catch(() => {});
   };
   return { send, status };
 }
