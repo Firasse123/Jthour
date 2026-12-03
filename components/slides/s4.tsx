@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { meta } from "@/content/slides";
 import { Abs, Bg, Head, Rise, RootPath, Text, fmt, type SlideProps } from "./common";
+import { AmiraWorkshop } from "./illustrations";
 
 /* ---------------- Logo: roots converge ---------------- */
 export function LogoSlide({ slide }: SlideProps) {
@@ -101,7 +102,7 @@ export function PhoneSlide({ slide, step }: SlideProps) {
           <div style={{ font: "600 15px var(--font-sans)", color: "var(--color-muted)" }}>📍 {d.region} · your region</div>
           <div className="h-display" style={{ fontSize: 36, marginTop: 6 }}>{d.name}</div>
           <div style={{ font: "500 17px var(--font-sans)", color: "var(--color-muted)" }}>{d.job} · professional machine</div>
-          <div style={{ height: 190, borderRadius: 22, marginTop: 16, background: "repeating-linear-gradient(135deg,#E6D3B0 0 14px,#EBDBBD 14px 28px)", display: "grid", placeItems: "center", font: "600 15px var(--font-sans)", color: "var(--color-muted)" }}>Image to add</div>
+          <div style={{ height: 190, borderRadius: 22, marginTop: 16, overflow: "hidden" }}><AmiraWorkshop animated={false} label="Amira in her workshop" /></div>
           <div style={{ display: "flex", justifyContent: "space-between", font: "700 20px var(--font-sans)", marginTop: 20 }}><span>{fmt(raised)} TND</span><span style={{ color: "var(--color-muted)" }}>/ {fmt(d.goal)}</span></div>
           <div style={{ height: 16, background: "#E2D0AE", borderRadius: 99, marginTop: 10, overflow: "hidden" }}>
             <motion.div animate={{ width: `${(raised / d.goal) * 100}%` }} transition={{ type: "spring", stiffness: 120 }} style={{ height: "100%", background: done ? "var(--color-olive)" : "var(--color-terra)", borderRadius: 99 }} />

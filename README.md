@@ -38,8 +38,7 @@ Everything the audience sees or hears is in **`content/slides.ts`**:
 titles, texts, presenter notes (`notes`), the number of animations per slide (`steps`), numbers.
 Each slide has a `kind` that selects its visual in `components/registry.tsx`.
 
-Images of real people: the slides show an "Image to add" frame (`ImageSlot` in `components/slides/common.tsx`).
-Put your picture in `public/` and replace the `ImageSlot` with an `<img src="/your-file.jpg" />`.
+Amira (a fictional character) is drawn as an original SVG illustration in `components/slides/illustrations.tsx` (`AmiraWorkshop`). To use a photo instead, put it in `public/` and replace `<AmiraWorkshop />` with `<img src="/your-file.jpg" style={{ width: "100%", height: "100%", objectFit: "cover" }} />`.
 
 The survey slide uses `[X]` and `[Y]%` placeholders: replace them with your real results or remove the slide.
 

@@ -1,7 +1,8 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Abs, Bg, Head, ImageSlot, Rise, Text, fmt, useCount, type SlideProps } from "./common";
+import { Abs, Bg, Head, Rise, Text, fmt, useCount, type SlideProps } from "./common";
+import { AmiraWorkshop } from "./illustrations";
 
 /* ---------------- Sewing machine: hold to sew, it breaks, upgrade it ---------------- */
 export function AmiraSlide({ slide, step }: SlideProps) {
@@ -91,7 +92,7 @@ export function AmiraSlide({ slide, step }: SlideProps) {
         )}
       </AnimatePresence>
       <Rise d={0.2} style={{ position: "absolute", right: 90, top: 60, width: 300, height: 210 }}>
-        <ImageSlot label="Amira in her workshop" style={{ width: "100%", height: "100%", boxShadow: "0 24px 50px rgba(80,50,20,.22)" }} />
+        <div style={{ width: "100%", height: "100%", borderRadius: 28, overflow: "hidden", boxShadow: "0 24px 50px rgba(80,50,20,.22)", border: "4px solid #FBF4E6" }}><AmiraWorkshop /></div>
       </Rise>
 
       <Rise d={0.3} style={{ position: "absolute", left: 640, top: 250, width: 900, height: 560 }}>
