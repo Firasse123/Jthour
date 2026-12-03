@@ -25,6 +25,7 @@ export const meta = {
   tagline: "Invest in your roots.",
   kicker: "Community microlending · Tunisia",
   presenters: ["Firas Guizani", "Youssef Gargouri"],
+  roles: ["The story & the solution", "Trust, business & impact"],
 };
 
 export const sections = [

@@ -65,9 +65,30 @@ export function TitleSlide({ slide }: SlideProps) {
         <Rise d={0.9}>
           <div style={{ fontFamily: "var(--font-arabic)", fontSize: 96, color: "var(--color-terra)", lineHeight: 1 }}>{meta.arabic}</div>
           <div style={{ font: "600 30px var(--font-sans)", marginTop: 18 }}>{meta.tagline}</div>
-          <div style={{ font: "500 20px var(--font-sans)", color: "var(--color-muted)", marginTop: 12 }}>{meta.presenters.join(" · ")}</div>
         </Rise>
       </Abs>
+      {/* Presenters: each name hangs from its own root, growing out of the soil */}
+      {meta.presenters.map((n, k) => {
+        const x = k === 0 ? 300 : 1300;
+        const [first, ...rest] = n.split(" ");
+        return (
+          <div key={n} style={{ position: "absolute", left: x - 190, top: 440, width: 380, pointerEvents: "none" }}>
+            <svg width={380} height={120} viewBox="0 0 380 120" style={{ display: "block" }} aria-hidden>
+              <motion.path d={`M190 0 C 190 40 ${k ? 220 : 160} 60 190 110`} fill="none" stroke="#F0B13A" strokeWidth={3} strokeDasharray="2 8" strokeLinecap="round"
+                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.2 + k * 0.4, duration: 0.9 }} />
+              <motion.circle cx={190} cy={0} r={9} fill="#F0B13A" initial={{ scale: 0 }} animate={{ scale: [0, 1.6, 1] }} transition={{ delay: 1 + k * 0.4, duration: 0.6 }}
+                style={{ filter: "drop-shadow(0 0 10px #F0B13A)" }} />
+            </svg>
+            <motion.div initial={{ opacity: 0, y: 30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 1.9 + k * 0.4, type: "spring", stiffness: 140, damping: 14 }}
+              style={{ margin: "0 auto", width: 360, textAlign: "center", background: "rgba(33,25,21,.82)", backdropFilter: "blur(6px)", border: `2px solid ${k ? "#9DB05A" : "#C75B30"}`, borderRadius: 28, padding: "22px 20px 20px", boxShadow: `0 0 40px ${k ? "rgba(157,176,90,.35)" : "rgba(199,91,48,.35)"}` }}>
+              <div style={{ font: "700 14px var(--font-sans)", letterSpacing: ".18em", color: k ? "#C0D27E" : "#F0997B" }}>PRESENTER {k + 1}</div>
+              <div className="h-display" style={{ fontSize: 54, color: "var(--color-cream)", marginTop: 8, lineHeight: 0.95 }}>{first}</div>
+              <div className="h-display" style={{ fontSize: 30, color: k ? "#C0D27E" : "#F0B13A", marginTop: 4 }}>{rest.join(" ")}</div>
+              <div style={{ font: "500 17px var(--font-sans)", color: "#E8DCC4", marginTop: 12 }}>{meta.roles[k]}</div>
+            </motion.div>
+          </div>
+        );
+      })}
     </Bg>
   );
 }
