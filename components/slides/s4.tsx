@@ -1,8 +1,8 @@
 "use client";
-import { AnimatePresence, Reorder, motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { meta } from "@/content/slides";
-import { Abs, Bg, Head, Restart, Rise, RootPath, Text, fmt, useAutoplay, type SlideProps } from "./common";
+import { Abs, Bg, Head, Rise, RootPath, Text, fmt, type SlideProps } from "./common";
 
 /* ---------------- Logo: roots converge ---------------- */
 export function LogoSlide({ slide }: SlideProps) {
@@ -32,56 +32,57 @@ export function LogoSlide({ slide }: SlideProps) {
   );
 }
 
-/* ---------------- Flip cards ---------------- */
-export function FlipCardsSlide({ slide }: SlideProps) {
+/* ---------------- Flip cards: one flip per Next ---------------- */
+export function FlipCardsSlide({ slide, step }: SlideProps) {
   const d = slide.data as { cards: { front: string; who: string; back: string }[] };
-  const [open, setOpen] = useState<boolean[]>(d.cards.map(() => false));
-  const [run, setRun] = useState(0);
-  const flip = (k: number) => setOpen((o) => o.map((v, j) => (j === k ? !v : v)));
-  const stopAuto = useAutoplay(d.cards.map((_, k) => [1600 + k * 2200, () => setOpen((o) => o.map((v, j) => (j === k ? true : v)))] as [number, () => void]), run);
   const colors = ["#C75B30", "#F0B13A", "#4E5D2F"];
   return (
     <Bg>
       <Head slide={slide} size={92} />
       <Rise d={0.2} style={{ position: "absolute", left: 150, top: 290, font: "500 24px var(--font-sans)", color: "var(--color-muted)" }}>Three roles, one loan.</Rise>
       <Abs x={150} y={350} w={1300} h={480} style={{ display: "flex", gap: 34, perspective: 1600 }}>
-        {d.cards.map((c, k) => (
-          <motion.button key={c.front} onClick={() => { stopAuto(); flip(k); }}
-            initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0, rotateY: open[k] ? 180 : 0 }} transition={{ opacity: { delay: 0.3 + k * 0.15 }, y: { delay: 0.3 + k * 0.15 }, rotateY: { duration: 0.7, type: "spring", stiffness: 120, damping: 14 } }}
-            whileHover={{ y: -10 }} aria-pressed={open[k]} aria-label={`${c.front}: ${open[k] ? c.back : "flip"}`}
-            style={{ flex: 1, position: "relative", transformStyle: "preserve-3d", border: 0, background: "none", cursor: "pointer", padding: 0 }}>
-            <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", background: colors[k], borderRadius: 36, padding: 40, display: "flex", flexDirection: "column", justifyContent: "space-between", textAlign: "left", color: k === 1 ? "var(--color-ink)" : "var(--color-cream)", boxShadow: "0 30px 60px rgba(80,50,20,.25)" }}>
-              <span style={{ font: "700 20px var(--font-sans)", opacity: 0.85 }}>0{k + 1}</span>
-              <div>
-                <div className="h-display" style={{ fontSize: 46 }}>{c.front}</div>
-                <div style={{ font: "600 26px var(--font-sans)", marginTop: 12, opacity: 0.85 }}>{c.who}</div>
+        {d.cards.map((c, k) => {
+          const open = step > k;
+          return (
+            <motion.div key={c.front}
+              initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0, rotateY: open ? 180 : 0 }} transition={{ opacity: { delay: 0.3 + k * 0.15 }, y: { delay: 0.3 + k * 0.15 }, rotateY: { duration: 0.8, type: "spring", stiffness: 110, damping: 14 } }}
+              style={{ flex: 1, position: "relative", transformStyle: "preserve-3d" }}>
+              <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", background: colors[k], borderRadius: 36, padding: 40, display: "flex", flexDirection: "column", justifyContent: "space-between", color: k === 1 ? "var(--color-ink)" : "var(--color-cream)", boxShadow: "0 30px 60px rgba(80,50,20,.25)" }}>
+                <span style={{ font: "700 20px var(--font-sans)", opacity: 0.85 }}>0{k + 1}</span>
+                <div>
+                  <div className="h-display" style={{ fontSize: 46 }}>{c.front}</div>
+                  <div style={{ font: "600 26px var(--font-sans)", marginTop: 12, opacity: 0.85 }}>{c.who}</div>
+                </div>
+                <span />
               </div>
-              <span style={{ font: "600 18px var(--font-sans)", opacity: 0.8 }}>↻ Flip</span>
-            </div>
-            <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", transform: "rotateY(180deg)", background: "var(--color-cream)", border: `4px solid ${colors[k]}`, borderRadius: 36, padding: 40, display: "flex", alignItems: "center", textAlign: "left", font: "600 32px/1.35 var(--font-sans)", color: "var(--color-ink)" }}>
-              {c.back}
-            </div>
-          </motion.button>
-        ))}
+              <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", transform: "rotateY(180deg)", background: "var(--color-cream)", border: `4px solid ${colors[k]}`, borderRadius: 36, padding: 40, display: "flex", flexDirection: "column", justifyContent: "center", font: "600 32px/1.35 var(--font-sans)", color: "var(--color-ink)" }}>
+                <div style={{ font: "800 22px var(--font-sans)", color: colors[k] === "#F0B13A" ? "#B7801C" : colors[k], marginBottom: 14 }}>{c.front}</div>
+                {c.back}
+              </div>
+            </motion.div>
+          );
+        })}
       </Abs>
-      {open.some(Boolean) && <Restart onClick={() => { setOpen(d.cards.map(() => false)); setRun((r) => r + 1); }} style={{ bottom: 30 }} />}
     </Bg>
   );
 }
 
-/* ---------------- Phone mockup: lend until funded ---------------- */
-export function PhoneSlide({ slide }: SlideProps) {
+/* ---------------- Phone mockup: Next → lenders fund Amira ---------------- */
+export function PhoneSlide({ slide, step }: SlideProps) {
   const d = slide.data as { region: string; name: string; job: string; goal: number; step: number };
   const [raised, setRaised] = useState(1650);
   const [lenders, setLenders] = useState(11);
+  useEffect(() => {
+    if (step < 1) { setRaised(1650); setLenders(11); return; }
+    const n = Math.ceil((d.goal - 1650) / d.step);
+    const ts = Array.from({ length: n }).map((_, k) => setTimeout(() => { setRaised((r) => Math.min(d.goal, r + d.step)); setLenders((l) => l + 1); }, 300 + k * 380));
+    return () => ts.forEach(clearTimeout);
+  }, [step, d.goal, d.step]);
   const done = raised >= d.goal;
-  const [run, setRun] = useState(0);
-  useAutoplay(Array.from({ length: Math.ceil((d.goal - 1650) / d.step) }).map((_, k) => [1600 + k * 420, () => { setRaised((r) => Math.min(d.goal, r + d.step)); setLenders((l) => l + 1); }] as [number, () => void]), run);
-  const lend = () => { if (done) return; setRaised((r) => Math.min(d.goal, r + d.step)); setLenders((l) => l + 1); };
   return (
     <Bg dark>
-      <Head slide={slide} dark size={88} w={720} />
-      <Abs x={150} y={340} w={620}>
+      <Head slide={slide} dark size={84} w={720} />
+      <Abs x={150} y={360} w={620}>
         <Text dark size={30}>See your region: who was funded, how many jobs were created, who is waiting right now. Join a community like “Kasserine diaspora in France”.</Text>
         <Rise d={0.6} style={{ display: "flex", gap: 18, marginTop: 40 }}>
           {[["34", "funded in Kasserine"], ["52", "jobs created"], ["7", "waiting now"]].map(([n, l]) => (
@@ -109,29 +110,22 @@ export function PhoneSlide({ slide }: SlideProps) {
           <div style={{ display: "flex", marginTop: 12 }} aria-hidden>
             {Array.from({ length: Math.min(lenders, 14) }).map((_, k) => <motion.i key={k} initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ width: 26, height: 26, borderRadius: 99, marginLeft: k ? -8 : 0, border: "2px solid #FBF4E6", background: ["#C75B30", "#F0B13A", "#4E5D2F", "#9DB05A"][k % 4] }} />)}
           </div>
-          <motion.button whileTap={{ scale: 0.94 }} onClick={lend} className="btn" style={{ marginTop: "auto", background: done ? "var(--color-olive)" : "var(--color-ink)", color: "#fff", fontSize: 22 }}>
+          <div className="btn" style={{ marginTop: "auto", textAlign: "center", background: done ? "var(--color-olive)" : "var(--color-ink)", color: "#fff", fontSize: 22, cursor: "default" }}>
             {done ? "Funded ✓ Machine on its way" : "Lend 50 €"}
-          </motion.button>
+          </div>
           <AnimatePresence>
             {done && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} style={{ position: "absolute", top: 250, left: 60, right: 60, textAlign: "center", background: "var(--color-saffron)", borderRadius: 20, padding: 16, font: "900 30px var(--font-display)" }}>Amira is funded!</motion.div>}
           </AnimatePresence>
         </div>
       </motion.div>
-      <Restart dark onClick={() => { setRaised(1650); setLenders(11); setRun((r) => r + 1); }} style={{ right: 60, bottom: 30 }} />
     </Bg>
   );
 }
 
-/* ---------------- Money flow loop ---------------- */
-export function FlowSlide({ slide }: SlideProps) {
+/* ---------------- Money flow loop: one step per Next ---------------- */
+export function FlowSlide({ slide, step }: SlideProps) {
   const d = slide.data as { steps: string[] };
-  const [s, setS] = useState(0);
-  const [auto, setAuto] = useState(true);
-  useEffect(() => {
-    if (!auto) return;
-    const t = setInterval(() => setS((v) => (v + 1) % d.steps.length), 1800);
-    return () => clearInterval(t);
-  }, [auto, d.steps.length]);
+  const s = Math.min(step, d.steps.length - 1);
   const cx = 1080, cy = 470, R = 300;
   const pts = d.steps.map((_, k) => { const a = -Math.PI / 2 + (k / d.steps.length) * Math.PI * 2; return { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R }; });
   return (
@@ -144,87 +138,27 @@ export function FlowSlide({ slide }: SlideProps) {
             <div style={{ font: "700 40px/1.2 var(--font-sans)" }}>{d.steps[s]}</div>
           </motion.div>
         </AnimatePresence>
-        <Rise d={0.4} style={{ marginTop: 40, display: "flex", gap: 12 }}>
-          <button className="btn btn-dark" onClick={() => { setAuto(false); setS((v) => (v + 1) % d.steps.length); }}>Next step →</button>
-          <button className="btn btn-ghost" onClick={() => setAuto((a) => !a)}>{auto ? "Pause" : "Play"}</button>
-        </Rise>
-        <Text d={0.6} size={26} style={{ marginTop: 34, color: "var(--color-olive)", fontWeight: 700 }}>Sami doesn&apos;t donate. He lends.</Text>
+        <Text d={0.6} size={28} style={{ marginTop: 40, color: "var(--color-olive)", fontWeight: 700 }}>Sami doesn&apos;t donate. He lends.</Text>
       </Abs>
       <svg viewBox="0 0 1600 900" style={{ position: "absolute", inset: 0, pointerEvents: "none" }} aria-hidden>
         <motion.circle cx={cx} cy={cy} r={R} fill="none" stroke="#C75B30" strokeWidth={6} strokeDasharray="4 16" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.5 }} />
-        <motion.circle r={20} fill="#F0B13A" style={{ filter: "drop-shadow(0 0 10px #F0B13A)" }} animate={{ cx: pts[s].x, cy: pts[s].y }} transition={{ type: "spring", stiffness: 60 }} />
+        <motion.circle r={20} fill="#F0B13A" style={{ filter: "drop-shadow(0 0 10px #F0B13A)" }} initial={false} animate={{ cx: pts[s].x, cy: pts[s].y }} transition={{ type: "spring", stiffness: 60 }} />
         <text x={cx} y={cy - 10} textAnchor="middle" fontFamily="Fraunces" fontWeight={900} fontSize={54} fill="#1E1A16">50 €</text>
         <text x={cx} y={cy + 30} textAnchor="middle" fontFamily="Inter" fontSize={20} fill="#6B5F52">keeps circulating</text>
       </svg>
       {pts.map((p, k) => (
-        <motion.button key={k} onClick={() => { setAuto(false); setS(k); }} initial={{ scale: 0 }} animate={{ scale: s === k ? 1.15 : 1 }} transition={{ type: "spring", delay: k === 0 ? 0.3 : 0 }}
-          style={{ position: "absolute", left: p.x - 110, top: p.y - 50, width: 220, minHeight: 100, borderRadius: 24, border: 0, cursor: "pointer", padding: 14, background: s === k ? "var(--color-ink)" : "#fff", color: s === k ? "var(--color-sand)" : "var(--color-ink)", font: "600 19px/1.25 var(--font-sans)", boxShadow: "0 16px 30px rgba(80,50,20,.18)" }}>
+        <motion.div key={k} initial={{ scale: 0 }} animate={{ scale: s === k ? 1.15 : 1, opacity: k <= s ? 1 : 0.45 }} transition={{ type: "spring" }}
+          style={{ position: "absolute", left: p.x - 110, top: p.y - 50, width: 220, minHeight: 100, borderRadius: 24, padding: 14, textAlign: "center", background: s === k ? "var(--color-ink)" : "#fff", color: s === k ? "var(--color-sand)" : "var(--color-ink)", font: "600 19px/1.25 var(--font-sans)", boxShadow: "0 16px 30px rgba(80,50,20,.18)" }}>
           <b style={{ display: "block", color: "var(--color-terra)", fontSize: 22 }}>{k + 1}</b>{d.steps[k]}
-        </motion.button>
+        </motion.div>
       ))}
     </Bg>
   );
 }
 
-/* ---------------- Drag & drop ordering ---------------- */
-const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-export function DragOrderSlide({ slide }: SlideProps) {
-  const d = slide.data as { steps: string[] };
-  const fresh = () => { let s = shuffle(d.steps); while (s.every((x, i) => x === d.steps[i])) s = shuffle(d.steps); return s; };
-  const [items, setItems] = useState<string[]>(() => [...d.steps].reverse());
-  const [checked, setChecked] = useState(false);
-  const [run, setRun] = useState(0);
-  useEffect(() => { setItems(fresh()); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const fixOne = () => setItems((cur) => { const i = cur.findIndex((x, k) => x !== d.steps[k]); if (i < 0) return cur; const j = cur.indexOf(d.steps[i]); const b = [...cur]; [b[i], b[j]] = [b[j], b[i]]; return b; });
-  const stopAuto = useAutoplay([...d.steps.map((_, k) => [4500 + k * 1000, fixOne] as [number, () => void]), [4500 + d.steps.length * 1000 + 300, () => setChecked(true)]], run);
-  const score = items.filter((x, i) => x === d.steps[i]).length;
-  const move = (i: number, dir: -1 | 1) => { stopAuto(); const j = i + dir; if (j < 0 || j >= items.length) return; const b = [...items]; [b[i], b[j]] = [b[j], b[i]]; setItems(b); setChecked(false); };
-  return (
-    <Bg dark>
-      <Head slide={slide} dark size={72} w={640} />
-      <Abs x={150} y={340} w={560}>
-        <Text dark size={30}>Can the room rebuild the money&apos;s journey? The answer builds itself in a few seconds.</Text>
-        <Rise d={0.4} style={{ display: "flex", gap: 14, marginTop: 36 }}>
-          <button className="btn" style={{ background: "var(--color-saffron)", color: "var(--color-ink)" }} onClick={() => { stopAuto(); setChecked(true); }}>Check</button>
-        </Rise>
-        <AnimatePresence>
-          {checked && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ marginTop: 30 }}>
-              <div className="h-display" style={{ fontSize: 90, color: score === 5 ? "var(--color-leaf)" : "var(--color-saffron)" }}>{score}/5</div>
-              <div style={{ font: "600 26px var(--font-sans)", color: "#E8DCC4" }}>{score === 5 ? "Perfect. The money comes back, and lends again." : "Almost. Green cards are in the right place."}</div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </Abs>
-      <Rise d={0.3} style={{ position: "absolute", left: 860, top: 110, width: 620 }}>
-        <Reorder.Group axis="y" values={items} onReorder={(v) => { stopAuto(); setItems(v); setChecked(false); }} style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 16 }}>
-          {items.map((it, i) => {
-            const ok = checked && it === d.steps[i];
-            const bad = checked && !ok;
-            return (
-              <Reorder.Item key={it} value={it} whileDrag={{ scale: 1.05, boxShadow: "0 30px 60px rgba(0,0,0,.5)" }}
-                style={{ display: "flex", alignItems: "center", gap: 18, background: ok ? "var(--color-olive)" : bad ? "#5A2A1A" : "var(--color-cream)", color: ok || bad ? "var(--color-cream)" : "var(--color-ink)", borderRadius: 24, padding: "22px 24px", cursor: "grab", font: "700 28px var(--font-sans)", touchAction: "none" }}>
-                <span style={{ width: 44, height: 44, borderRadius: 12, display: "grid", placeItems: "center", background: "rgba(0,0,0,.08)", font: "800 20px var(--font-sans)" }}>{i + 1}</span>
-                <span style={{ flex: 1 }}>{it}</span>
-                <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <button aria-label={`Move ${it} up`} onClick={() => move(i, -1)} onPointerDown={(e) => e.stopPropagation()} style={{ border: 0, background: "rgba(0,0,0,.1)", borderRadius: 8, width: 36, height: 26, cursor: "pointer", color: "inherit" }}>▲</button>
-                  <button aria-label={`Move ${it} down`} onClick={() => move(i, 1)} onPointerDown={(e) => e.stopPropagation()} style={{ border: 0, background: "rgba(0,0,0,.1)", borderRadius: 8, width: 36, height: 26, cursor: "pointer", color: "inherit" }}>▼</button>
-                </span>
-              </Reorder.Item>
-            );
-          })}
-        </Reorder.Group>
-      </Rise>
-      <Restart dark onClick={() => { setItems(fresh()); setChecked(false); setRun((r) => r + 1); }} style={{ left: 150, right: "auto", bottom: 50 }} />
-    </Bg>
-  );
-}
-
-/* ---------------- Rate switch: bank capital vs Jthour capital ---------------- */
-export function RateSwitchSlide({ slide }: SlideProps) {
-  const [j, setJ] = useState(false);
-  const [run, setRun] = useState(0);
-  const stopAuto = useAutoplay([[3000, () => setJ(true)]], run);
+/* ---------------- Rate switch: Next → with Jthour capital ---------------- */
+export function RateSwitchSlide({ slide, step }: SlideProps) {
+  const j = step >= 1;
   const rows = [
     { k: "Cost of money for the partner", a: 80, b: 6, la: "High: borrowed from banks", lb: "≈ 0: lent by Sami at 0%" },
     { k: "Rate paid by Amira", a: 90, b: 62, la: "~25%", lb: "Lower, committed by partners" },
@@ -234,10 +168,10 @@ export function RateSwitchSlide({ slide }: SlideProps) {
       <Head slide={slide} size={84} w={1300} />
       <Rise d={0.3} style={{ position: "absolute", left: 150, top: 300, display: "inline-flex", background: "var(--color-sand2)", borderRadius: 999, padding: 6 }}>
         {[false, true].map((v) => (
-          <button key={String(v)} className="btn" onClick={() => { stopAuto(); setJ(v); }} style={{ position: "relative", background: "transparent", color: j === v ? "var(--color-cream)" : "var(--color-ink)", fontSize: 24 }}>
+          <span key={String(v)} className="btn" style={{ position: "relative", background: "transparent", color: j === v ? "var(--color-cream)" : "var(--color-ink)", fontSize: 24, cursor: "default" }}>
             {j === v && <motion.span layoutId="ratepill" style={{ position: "absolute", inset: 0, borderRadius: 999, background: v ? "var(--color-olive)" : "var(--color-terra)" }} />}
             <span style={{ position: "relative" }}>{v ? "With Jthour capital" : "Today"}</span>
-          </button>
+          </span>
         ))}
       </Rise>
       <Abs x={150} y={420} w={1300} style={{ display: "grid", gap: 44 }}>
@@ -245,7 +179,7 @@ export function RateSwitchSlide({ slide }: SlideProps) {
           <Rise key={r.k} d={0.5 + k * 0.2}>
             <div style={{ font: "700 28px var(--font-sans)", marginBottom: 14 }}>{r.k}</div>
             <div style={{ height: 84, background: "var(--color-sand2)", borderRadius: 24, overflow: "hidden", position: "relative" }}>
-              <motion.div animate={{ width: `${j ? r.b : r.a}%`, background: j ? "#4E5D2F" : "#C75B30" }} transition={{ type: "spring", stiffness: 70, damping: 15 }} style={{ height: "100%", borderRadius: 24 }} />
+              <motion.div initial={false} animate={{ width: `${j ? r.b : r.a}%`, background: j ? "#4E5D2F" : "#C75B30" }} transition={{ type: "spring", stiffness: 70, damping: 15 }} style={{ height: "100%", borderRadius: 24 }} />
               <AnimatePresence mode="wait">
                 <motion.span key={String(j)} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ position: "absolute", top: 22, left: j && k === 0 ? 140 : 28, font: "800 30px var(--font-sans)", color: j && k === 0 ? "var(--color-ink)" : "var(--color-cream)" }}>{j ? r.lb : r.la}</motion.span>
               </AnimatePresence>
@@ -253,8 +187,7 @@ export function RateSwitchSlide({ slide }: SlideProps) {
           </Rise>
         ))}
       </Abs>
-      <Rise d={0.9} style={{ position: "absolute", left: 150, top: 780, font: "600 26px var(--font-sans)", color: "var(--color-olive)" }}>Amira doesn&apos;t just get the loan. She gets a cheaper one.</Rise>
-      {j && <Restart onClick={() => { setJ(false); setRun((r) => r + 1); }} style={{ bottom: 40 }} />}
+      <AnimatePresence>{j && <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ position: "absolute", left: 150, top: 780, font: "700 30px var(--font-sans)", color: "var(--color-olive)" }}>Amira doesn&apos;t just get the loan. She gets a cheaper one.</motion.div>}</AnimatePresence>
     </Bg>
   );
 }

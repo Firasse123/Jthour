@@ -3,7 +3,7 @@ import { motion, animate, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { sections, type Slide } from "@/content/slides";
 
-export type SlideProps = { slide: Slide };
+export type SlideProps = { slide: Slide; step: number };
 
 /** Fade + rise + unblur on slide entry. */
 export function Rise({ children, d = 0, style, className }: { children: ReactNode; d?: number; style?: CSSProperties; className?: string }) {
@@ -56,6 +56,19 @@ export function Restart({ onClick, dark = false, style }: { onClick: () => void;
       ↺ Restart
     </button>
   );
+}
+
+/** Smoothly animates a number toward `to` whenever it changes. */
+export function useTween(to: number, duration = 1.2) {
+  const reduce = useReducedMotion();
+  const [v, setV] = useState(to);
+  const cur = useRef(to);
+  useEffect(() => {
+    if (reduce) { cur.current = to; setV(to); return; }
+    const c = animate(cur.current, to, { duration, ease: [0.16, 1, 0.3, 1], onUpdate: (x) => { cur.current = x; setV(x); } });
+    return () => c.stop();
+  }, [to, duration, reduce]);
+  return v;
 }
 
 /** Animated count-up that starts when the slide mounts. */

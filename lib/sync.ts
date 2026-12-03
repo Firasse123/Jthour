@@ -4,8 +4,10 @@ import { createClient, type RealtimeChannel, type SupabaseClient } from "@supaba
 
 /** Messages exchanged between the projector (deck) and the phone (remote). */
 export type Msg =
-  | { t: "state"; i: number; total: number }
+  | { t: "state"; i: number; step: number; total: number }
   | { t: "goto"; i: number }
+  | { t: "next" }
+  | { t: "prev" }
   | { t: "hello" };
 
 export type SyncStatus = "off" | "connecting" | "live" | "local" | "error";

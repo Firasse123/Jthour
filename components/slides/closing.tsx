@@ -2,66 +2,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { meta } from "@/content/slides";
-import { Abs, Bg, Head, Restart, Rise, Text, useAutoplay, type SlideProps } from "./common";
+import { Abs, Bg, Head, Rise, Text, type SlideProps } from "./common";
 import { RootsCanvas } from "./opening";
-
-/* ---------------- Quiz (4 questions) ---------------- */
-export function QuizSlide({ slide }: SlideProps) {
-  const d = slide.data as { questions: { q: string; a: string[]; c: number }[] };
-  const [i, setI] = useState(0);
-  const [pick, setPick] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
-  const [results, setResults] = useState(false);
-  const [manual, setManual] = useState(0);
-  const q = d.questions[i];
-  const choose = (k: number) => { if (pick !== null) return; setPick(k); setManual((m) => m + 1); if (k === q.c) setScore((s) => s + 1); };
-  const next = () => { if (i < d.questions.length - 1) { setI(i + 1); setPick(null); } else setResults(true); };
-  const reset = () => { setI(0); setPick(null); setScore(0); setResults(false); setManual(0); };
-  // auto-play: reveal the right answer after a pause, then move on
-  useEffect(() => {
-    if (results) return;
-    const t = pick === null ? setTimeout(() => setPick(q.c), 7000) : setTimeout(() => next(), 3500);
-    return () => clearTimeout(t);
-  }, [i, pick, results]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <Bg dark>
-      <Head slide={slide} dark size={80} w={700} chip="Quiz" />
-      <Rise d={0.2} style={{ position: "absolute", right: 150, top: 110, display: "flex", gap: 10 }}>
-        {d.questions.map((_, k) => <span key={k} style={{ width: 60, height: 10, borderRadius: 99, background: k < i || results ? "var(--color-saffron)" : k === i ? "var(--color-cream)" : "#4A3B2F" }} />)}
-      </Rise>
-      <Abs x={150} y={270} w={1300} h={560}>
-        <AnimatePresence mode="wait">
-          {!results ? (
-            <motion.div key={i} initial={{ opacity: 0, x: 80 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -80 }}>
-              <div style={{ font: "700 22px var(--font-sans)", color: "var(--color-saffron)" }}>Question {i + 1} of {d.questions.length}</div>
-              <div className="h-display" style={{ fontSize: 60, color: "var(--color-cream)", marginTop: 12, lineHeight: 1.05 }}>{q.q}</div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, marginTop: 36 }}>
-                {q.a.map((a, k) => {
-                  const st = pick === null ? "idle" : k === q.c ? "right" : k === pick ? "wrong" : "dim";
-                  return (
-                    <motion.button key={a} onClick={() => choose(k)} whileHover={pick === null ? { scale: 1.02 } : {}} animate={st === "wrong" ? { x: [0, -10, 10, -6, 6, 0] } : {}}
-                      style={{ border: 0, cursor: pick === null ? "pointer" : "default", borderRadius: 24, padding: "26px 30px", textAlign: "left", font: "700 30px var(--font-sans)", display: "flex", gap: 18, alignItems: "center",
-                        background: st === "right" ? "var(--color-olive)" : st === "wrong" ? "var(--color-terra)" : "var(--color-soil2)", color: "var(--color-cream)", opacity: st === "dim" ? 0.45 : 1 }}>
-                      <span style={{ width: 46, height: 46, borderRadius: 12, background: "rgba(255,255,255,.12)", display: "grid", placeItems: "center", fontSize: 22 }}>{"ABCD"[k]}</span>{a}
-                      {st === "right" && <span style={{ marginLeft: "auto" }}>✓</span>}
-                    </motion.button>
-                  );
-                })}
-              </div>
-              {pick !== null && <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="btn" onClick={next} style={{ marginTop: 30, background: "var(--color-saffron)", color: "var(--color-ink)" }}>{i < d.questions.length - 1 ? "Next question →" : "See the results"}</motion.button>}
-            </motion.div>
-          ) : (
-            <motion.div key="res" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} style={{ textAlign: "center", paddingTop: 40 }}>
-              <div className="h-display" style={{ fontSize: 220, color: "var(--color-saffron)" }}>{manual ? `${score}/${manual}` : "4/4"}</div>
-              <div className="h-display" style={{ fontSize: 56, color: "var(--color-cream)" }}>{!manual ? "Four answers, one idea: invest in your roots." : score === manual ? "Deep roots. Perfect score!" : score >= manual / 2 ? "Good roots. Almost there." : "The roots need watering."}</div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </Abs>
-      {(i > 0 || pick !== null || results) && <Restart dark onClick={reset} style={{ bottom: 30 }} />}
-    </Bg>
-  );
-}
 
 /* ---------------- Key takeaways ---------------- */
 export function TakeawaysSlide({ slide }: SlideProps) {
@@ -83,23 +25,25 @@ export function TakeawaysSlide({ slide }: SlideProps) {
   );
 }
 
-/* ---------------- Closing: 50 people said yes ---------------- */
-export function ClosingSlide({ slide }: SlideProps) {
+/* ---------------- Closing: Next → 50 lenders say yes ---------------- */
+export function ClosingSlide({ slide, step }: SlideProps) {
   const [yes, setYes] = useState(0);
-  const [run, setRun] = useState(0);
-  const stopAuto = useAutoplay(Array.from({ length: 50 }).map((_, k) => [2200 + k * 70, () => setYes((y) => Math.max(y, k + 1))] as [number, () => void]), run);
+  useEffect(() => {
+    if (step < 1) { setYes(0); return; }
+    const ts = Array.from({ length: 50 }).map((_, k) => setTimeout(() => setYes(k + 1), 200 + k * 60));
+    return () => ts.forEach(clearTimeout);
+  }, [step]);
   return (
     <Bg dark>
       <Head slide={slide} dark size={84} w={700} chip="Back to Amira" />
       <Abs x={150} y={380} w={680}><Text dark size={34}>{slide.text}</Text></Abs>
-      <Rise d={0.5} style={{ position: "absolute", left: 150, top: 620, display: "flex", gap: 16, alignItems: "center" }}>
-        <button className="btn" style={{ background: "var(--color-saffron)", color: "var(--color-ink)" }} onClick={() => { stopAuto(); setYes(50); }}>Fill all 50 “yes”</button>
-        <span className="h-display" style={{ fontSize: 64, color: "var(--color-cream)" }}>{yes}/50</span>
+      <Rise d={0.5} style={{ position: "absolute", left: 150, top: 620 }}>
+        <span className="h-display" style={{ fontSize: 96, color: yes ? "var(--color-saffron)" : "var(--color-cream)" }}>{yes}/50</span>
       </Rise>
       <Abs x={920} y={130} w={560} h={600} style={{ display: "grid", gridTemplateColumns: "repeat(10, 1fr)", gap: 12, alignContent: "start" }}>
         {Array.from({ length: 50 }).map((_, k) => (
-          <motion.button key={k} onClick={() => setYes((y) => Math.max(y, k + 1))} initial={{ scale: 0 }} animate={{ scale: 1, background: k < yes ? "#F0B13A" : "#3A2E25" }} transition={{ delay: yes ? 0 : 0.4 + k * 0.015 }}
-            aria-label={`Lender ${k + 1}`} style={{ aspectRatio: "1", borderRadius: 99, border: 0, cursor: "pointer", boxShadow: k < yes ? "0 0 14px rgba(240,177,58,.6)" : "none" }} />
+          <motion.span key={k} initial={{ scale: 0 }} animate={{ scale: 1, background: k < yes ? "#F0B13A" : "#3A2E25" }} transition={{ delay: yes ? 0 : 0.4 + k * 0.015 }}
+            style={{ aspectRatio: "1", borderRadius: 99, boxShadow: k < yes ? "0 0 14px rgba(240,177,58,.6)" : "none" }} />
         ))}
       </Abs>
       <AnimatePresence>
@@ -110,7 +54,6 @@ export function ClosingSlide({ slide }: SlideProps) {
           </motion.div>
         )}
       </AnimatePresence>
-      {yes > 0 && <Restart dark onClick={() => { setYes(0); setRun((r) => r + 1); }} style={{ bottom: 30 }} />}
     </Bg>
   );
 }

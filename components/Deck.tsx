@@ -12,6 +12,20 @@ const ROOT = "M20 0 V900";
 
 export default function Deck() {
   const [i, setI] = useState(0);
+  const [step, setStep] = useState(0);
+  const pos = useRef({ i: 0, step: 0 });
+  pos.current = { i, step };
+  // Next plays the slide's next animation; after the last one it moves to the next slide.
+  const next = useCallback(() => {
+    const { i, step } = pos.current;
+    if (step < (slides[i].steps ?? 0)) setStep(step + 1);
+    else if (i < slides.length - 1) { setI(i + 1); setStep(0); }
+  }, []);
+  const prev = useCallback(() => {
+    const { i, step } = pos.current;
+    if (step > 0) setStep(step - 1);
+    else if (i > 0) { setI(i - 1); setStep(0); }
+  }, []);
   const [scale, setScale] = useState(1);
   const [overview, setOverview] = useState(false);
   const [code, setCode] = useState<string | null>(null);
@@ -41,17 +55,19 @@ export default function Deck() {
   }, []);
 
   const onMsg = useCallback((m: Msg) => {
-    if (m.t === "goto") setI(Math.max(0, Math.min(slides.length - 1, m.i)));
-    if (m.t === "hello") { setShowQr(false); sendRef.current?.({ t: "state", i: iRef.current, total: slides.length }); }
-  }, []);
+    if (m.t === "goto") { setI(Math.max(0, Math.min(slides.length - 1, m.i))); setStep(0); }
+    if (m.t === "next") next();
+    if (m.t === "prev") prev();
+    if (m.t === "hello") { setShowQr(false); sendRef.current?.({ t: "state", i: pos.current.i, step: pos.current.step, total: slides.length }); }
+  }, [next, prev]);
   const { send, status } = useSync(code, onMsg);
   const sendRef = useRef(send);
   sendRef.current = send;
 
   useEffect(() => {
     history.replaceState(null, "", `${location.pathname}${location.search}#${i + 1}`);
-    if (code) send({ t: "state", i, total: slides.length });
-  }, [i, code]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (code) send({ t: "state", i, step, total: slides.length });
+  }, [i, step, code]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const fit = () => { setScale(Math.min(innerWidth / W, innerHeight / H)); setPortrait(innerHeight > innerWidth * 1.1); };
@@ -59,7 +75,7 @@ export default function Deck() {
     return () => removeEventListener("resize", fit);
   }, []);
 
-  const go = useCallback((n: number) => setI(Math.max(0, Math.min(slides.length - 1, n))), []);
+  const go = useCallback((n: number) => { setI(Math.max(0, Math.min(slides.length - 1, n))); setStep(0); }, []);
   const fs = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch { /* ignore */ } };
 
   useEffect(() => {
@@ -67,8 +83,8 @@ export default function Deck() {
       const t = e.target as HTMLElement;
       if (t.closest("input,textarea,select")) return;
       if ((e.key === " " || e.key === "Enter") && t.closest("button,[role=button]")) return;
-      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(iRef.current + 1); }
-      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(iRef.current - 1); }
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " " || e.key === "Enter") { e.preventDefault(); next(); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
       else if (e.key === "f" || e.key === "F") fs();
       else if (e.key === "o" || e.key === "O") setOverview((o) => !o);
       else if (e.key === "Escape") { setOverview(false); setShowQr(false); }
@@ -77,12 +93,12 @@ export default function Deck() {
     };
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
-  }, [go]);
+  }, [go, next, prev]);
 
   // swipe on touch screens (ignored on interactive elements)
   const sx = useRef<number | null>(null);
   const onTouchStart = (e: React.TouchEvent) => { const t = e.target as HTMLElement; sx.current = t.closest("input,button,canvas,[role=button],li") ? null : e.touches[0].clientX; };
-  const onTouchEnd = (e: React.TouchEvent) => { if (sx.current === null) return; const d = e.changedTouches[0].clientX - sx.current; if (Math.abs(d) > 60) go(i + (d < 0 ? 1 : -1)); sx.current = null; };
+  const onTouchEnd = (e: React.TouchEvent) => { if (sx.current === null) return; const d = e.changedTouches[0].clientX - sx.current; if (Math.abs(d) > 60) { if (d < 0) next(); else prev(); } sx.current = null; };
 
   const slide = slides[i];
   const Comp = registry[slide.kind];
@@ -92,11 +108,11 @@ export default function Deck() {
   return (
     <MotionConfig reducedMotion="user">
       <main onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={{ position: "fixed", inset: 0, background: "#120E0B" }}>
-        <div role="region" aria-roledescription="slide" aria-label={`Slide ${i + 1} of ${total}: ${slide.title}`}
+        <div role="region" aria-roledescription="slide" onClick={(e) => { if (!(e.target as HTMLElement).closest("a,button,input,canvas")) next(); }} aria-label={`Slide ${i + 1} of ${total}: ${slide.title}`}
           style={{ position: "absolute", left: "50%", top: "50%", width: W, height: H, transform: `translate(-50%,-50%) scale(${scale})`, transformOrigin: "center", overflow: "hidden", background: "var(--color-soil)" }}>
           <AnimatePresence mode="wait">
             <motion.div key={slide.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} style={{ position: "absolute", inset: 0 }}>
-              {Comp ? <Comp slide={slide} /> : <div style={{ color: "#fff", padding: 100 }}>Unknown slide kind: {slide.kind}</div>}
+              {Comp ? <Comp slide={slide} step={step} /> : <div style={{ color: "#fff", padding: 100 }}>Unknown slide kind: {slide.kind}</div>}
             </motion.div>
           </AnimatePresence>
           {/* growing root = progress bar */}
@@ -118,9 +134,9 @@ export default function Deck() {
         )}
         {/* HUD */}
         <nav aria-label="Slide controls" onFocus={poke} style={{ opacity: hud || overview ? 1 : 0, transition: "opacity .4s", position: "fixed", left: "50%", bottom: 16, transform: "translateX(-50%)", display: "flex", gap: 4, alignItems: "center", zIndex: 30, padding: 6, borderRadius: 999, background: "rgba(30,26,22,.78)", backdropFilter: "blur(12px)", border: "1px solid rgba(242,230,208,.15)" }}>
-          <HudBtn label="Previous slide (←)" onClick={() => go(i - 1)}>←</HudBtn>
+          <HudBtn label="Previous (←)" onClick={prev}>←</HudBtn>
           <span style={{ color: "#F2E6D0", font: "600 15px var(--font-sans)", minWidth: 78, textAlign: "center", fontVariantNumeric: "tabular-nums" }} aria-live="polite">{pad(i + 1)} / {pad(total)}</span>
-          <HudBtn label="Next slide (→)" onClick={() => go(i + 1)}>→</HudBtn>
+          <HudBtn label="Next (→)" onClick={next}>→</HudBtn>
           <span style={{ width: 1, height: 22, background: "rgba(242,230,208,.25)", margin: "0 4px" }} />
           <HudBtn label="Overview (O)" onClick={() => setOverview(true)}>O</HudBtn>
           <HudBtn label="Fullscreen (F)" onClick={fs}>F</HudBtn>

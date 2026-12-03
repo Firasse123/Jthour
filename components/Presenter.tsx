@@ -76,13 +76,14 @@ function Card({ n, title, children }: { n: string; title: string; children: Reac
 
 function Remote({ code, rehearse, onLeave }: { code: string | null; rehearse: boolean; onLeave: () => void }) {
   const [i, setI] = useState(0);
+  const [step, setStep] = useState(0);
   const [got, setGot] = useState(false);
   const [list, setList] = useState(false);
   const [t0, setT0] = useState<number | null>(null);
   const [acc, setAcc] = useState(0);
   const [now, setNow] = useState(Date.now());
 
-  const onMsg = useCallback((m: Msg) => { if (m.t === "state") { setI(m.i); setGot(true); } }, []);
+  const onMsg = useCallback((m: Msg) => { if (m.t === "state") { setI(m.i); setStep(m.step ?? 0); setGot(true); } }, []);
   const { send, status } = useSync(code, onMsg);
   const sendRef = useRef(send); sendRef.current = send;
 
@@ -103,16 +104,28 @@ function Remote({ code, rehearse, onLeave }: { code: string | null; rehearse: bo
 
   const go = (n: number) => {
     const k = Math.max(0, Math.min(slides.length - 1, n));
-    setI(k);
+    setI(k); setStep(0);
     if (code) send({ t: "goto", i: k });
+  };
+  // same logic as the projector: Next plays the slide's animations first
+  const next = () => {
+    if (code && got) { send({ t: "next" }); }
+    if (step < (slides[i].steps ?? 0)) setStep(step + 1); else if (i < slides.length - 1) { setI(i + 1); setStep(0); }
+    if (code && !got) send({ t: "next" });
+  };
+  const prev = () => {
+    if (code) send({ t: "prev" });
+    if (step > 0) setStep(step - 1); else if (i > 0) { setI(i - 1); setStep(0); }
   };
 
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest("input")) return; if (e.key === "ArrowRight") go(i + 1); if (e.key === "ArrowLeft") go(i - 1); };
+    const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest("input")) return; if (e.key === "ArrowRight") next(); if (e.key === "ArrowLeft") prev(); };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k);
   });
 
   const s = slides[i], nx = slides[i + 1];
+  const builds = s.steps ?? 0;
+  const moreBuilds = step < builds;
   const sec = sections.find((x) => x.n === s.section);
   const statusText = rehearse ? "Rehearsal mode · notes only" : got ? "Connected to the projection" : status === "live" ? "Online · waiting for the projection…" : status === "error" ? "Connection problem: try another Wi‑Fi or a hotspot" : "Connecting…";
   const dot = rehearse ? "#A99A82" : status === "live" && got ? "#9DB05A" : status === "error" ? "#C75B30" : "#F0B13A";
@@ -137,6 +150,12 @@ function Remote({ code, rehearse, onLeave }: { code: string | null; rehearse: bo
         {pad(i + 1)} / {pad(slides.length)} · {sec ? sec.title : s.section === 0 ? "Opening" : "Closing"} · <span style={{ color: s.speaker === "Firas" ? "#F0997B" : "#C0DD97" }}>{s.speaker}</span>
       </div>
       <div className="h-display" style={{ fontSize: 30, marginTop: 4 }}>{s.title}</div>
+      {builds > 0 && (
+        <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 8, font: "600 13px var(--font-sans)", color: "var(--color-dust)" }}>
+          {Array.from({ length: builds }).map((_, k) => <i key={k} style={{ width: 22, height: 6, borderRadius: 99, background: k < step ? "#F0B13A" : "#4A3B2F" }} />)}
+          <span style={{ marginLeft: 6 }}>{moreBuilds ? `${builds - step} animation${builds - step > 1 ? "s" : ""} left on this slide` : "All animations played"}</span>
+        </div>
+      )}
 
       <section style={{ flex: 1, minHeight: 0, overflowY: "auto", marginTop: 12, display: "grid", gap: 12, alignContent: "start" }}>
         <div style={{ background: "var(--color-cream)", color: "var(--color-ink)", borderRadius: 22, padding: 18 }}>
@@ -147,14 +166,14 @@ function Remote({ code, rehearse, onLeave }: { code: string | null; rehearse: bo
         </div>
         <div style={{ background: "var(--color-soil2)", border: "1px solid #4A3B2F", borderRadius: 22, padding: 16 }}>
           <div style={{ font: "800 12px var(--font-sans)", letterSpacing: ".12em", color: "var(--color-dust)" }}>NEXT</div>
-          <p style={{ font: "500 16px/1.45 var(--font-sans)", margin: "6px 0 0", color: "#E8DCC4" }}>{nx ? <><b>{nx.title}</b>{nx.speaker !== s.speaker ? ` · handover to ${nx.speaker}` : ""} · {firstSentence(nx.notes)}</> : "End of the presentation."}</p>
+          <p style={{ font: "500 16px/1.45 var(--font-sans)", margin: "6px 0 0", color: "#E8DCC4" }}>{moreBuilds ? <><b>Next press:</b> plays the next animation on this slide.</> : nx ? <><b>{nx.title}</b>{nx.speaker !== s.speaker ? ` · handover to ${nx.speaker}` : ""} · {firstSentence(nx.notes)}</> : "End of the presentation."}</p>
         </div>
       </section>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1.4fr", gap: 10, marginTop: 12 }}>
-        <button className="btn" onClick={() => go(i - 1)} disabled={i === 0} style={{ background: "var(--color-soil2)", color: "var(--color-cream)", border: "1px solid #5A4A3C", height: 72, fontSize: 18, opacity: i === 0 ? 0.4 : 1 }}>← Prev</button>
+        <button className="btn" onClick={prev} disabled={i === 0 && step === 0} style={{ background: "var(--color-soil2)", color: "var(--color-cream)", border: "1px solid #5A4A3C", height: 72, fontSize: 18, opacity: i === 0 && step === 0 ? 0.4 : 1 }}>← Prev</button>
         <button className="btn" onClick={() => setList(true)} style={{ background: "var(--color-soil2)", color: "var(--color-cream)", border: "1px solid #5A4A3C", height: 72, fontSize: 16 }} aria-label="Slide list">Slides</button>
-        <button className="btn btn-terra" onClick={() => go(i + 1)} disabled={i === slides.length - 1} style={{ height: 72, fontSize: 22, opacity: i === slides.length - 1 ? 0.4 : 1 }}>Next →</button>
+        <button className="btn btn-terra" onClick={next} disabled={i === slides.length - 1 && !moreBuilds} style={{ height: 72, fontSize: 22, opacity: i === slides.length - 1 && !moreBuilds ? 0.4 : 1 }}>{moreBuilds ? "Play ▶" : "Next →"}</button>
       </div>
 
       <AnimatePresence>

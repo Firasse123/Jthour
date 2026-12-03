@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { Abs, Bg, Head, Restart, Rise, RootPath, Text, fmt, useAutoplay, useCount, type SlideProps } from "./common";
+import { Abs, Bg, Head, Rise, RootPath, Text, fmt, useAutoplay, useCount, useTween, type SlideProps } from "./common";
 
 export function RemittancesSlide({ slide }: SlideProps) {
   const d = slide.data as { value: number; unit: string; label: string; gdp: number };
@@ -32,23 +32,25 @@ export function RemittancesSlide({ slide }: SlideProps) {
 
 const ICON: Record<string, string> = { "Family support": "M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z", "Building a house": "M3 11l9-7 9 7v9H3z", "Summer holidays": "M12 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM12 18v3", Workshops: "M3 20h18M5 20V9l7-5 7 5v11", Machines: "M4 18h16M6 18V9h9v4h3v5", "Local jobs": "M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 21a8 8 0 0 1 16 0" };
 
-export function WhereSlide({ slide }: SlideProps) {
+export function WhereSlide({ slide, step }: SlideProps) {
   const d = slide.data as { today: string[]; missing: string[] };
-  const [view, setView] = useState<"today" | "missing">("today");
-  const [run, setRun] = useState(0);
-  const stopAuto = useAutoplay([[4500, () => setView("missing")]], run);
+  const view: "today" | "missing" = step >= 1 ? "missing" : "today";
   const list = view === "today" ? d.today : d.missing;
   return (
     <Bg>
       <Head slide={slide} size={84} w={760} />
       <Abs x={150} y={300} w={620}>
-        <Text size={32}>{view === "today" ? "Mostly consumption. It's love, but it's not investment." : "What it rarely builds: the things that create jobs."}</Text>
+        <AnimatePresence mode="wait">
+          <motion.div key={view} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            <Text d={0} size={32}>{view === "today" ? "Mostly consumption. It's love, but it's not investment." : "What it rarely builds: the things that create jobs."}</Text>
+          </motion.div>
+        </AnimatePresence>
         <Rise d={0.5} style={{ display: "inline-flex", marginTop: 40, background: "var(--color-sand2)", borderRadius: 999, padding: 6 }}>
           {(["today", "missing"] as const).map((v) => (
-            <button key={v} onClick={() => { stopAuto(); setView(v); }} className="btn" style={{ position: "relative", background: "transparent", color: view === v ? "var(--color-cream)" : "var(--color-ink)", fontSize: 24 }}>
+            <span key={v} className="btn" style={{ position: "relative", background: "transparent", color: view === v ? "var(--color-cream)" : "var(--color-ink)", fontSize: 24, cursor: "default" }}>
               {view === v && <motion.span layoutId="pill" style={{ position: "absolute", inset: 0, borderRadius: 999, background: v === "today" ? "var(--color-terra)" : "var(--color-olive)", zIndex: 0 }} />}
               <span style={{ position: "relative" }}>{v === "today" ? "Where it goes today" : "What's missing"}</span>
-            </button>
+            </span>
           ))}
         </Rise>
       </Abs>
@@ -66,16 +68,13 @@ export function WhereSlide({ slide }: SlideProps) {
           </motion.div>
         </AnimatePresence>
       </Abs>
-      {view !== "today" && <Restart onClick={() => { setView("today"); setRun((r) => r + 1); }} />}
     </Bg>
   );
 }
 
-export function OnePercentSlide({ slide }: SlideProps) {
+export function OnePercentSlide({ slide, step }: SlideProps) {
   const d = slide.data as { total: number; avgLoan: number };
-  const [p, setP] = useState(0);
-  const [run, setRun] = useState(0);
-  const stopAuto = useAutoplay([[1800, () => setP(0.5)], [2700, () => setP(1)]], run);
+  const p = useTween(step >= 1 ? 1 : 0, 1.6);
   const amount = (d.total * p) / 100;
   const biz = amount / d.avgLoan;
   const dots = Math.min(300, Math.round(biz / 200));
@@ -83,11 +82,13 @@ export function OnePercentSlide({ slide }: SlideProps) {
     <Bg dark>
       <Head slide={slide} dark size={96} w={900} />
       <Rise d={0.3} style={{ position: "absolute", left: 150, top: 330, width: 640 }}>
-        <label htmlFor="pct" style={{ font: "600 24px var(--font-sans)", color: "#E8DCC4" }}>Share of remittances lent to entrepreneurs</label>
+        <div style={{ font: "600 24px var(--font-sans)", color: "#E8DCC4" }}>Share of remittances lent to entrepreneurs</div>
         <div style={{ display: "flex", alignItems: "center", gap: 24, marginTop: 18 }}>
-          <input id="pct" type="range" min={0} max={5} step={0.5} value={p} onChange={(e) => { stopAuto(); setP(+e.target.value); }}
-            style={{ flex: 1, accentColor: "#F0B13A", height: 40 }} aria-valuetext={`${p} percent`} />
-          <span className="h-display" style={{ fontSize: 72, color: "var(--color-saffron)", minWidth: 150, textAlign: "right" }}>{p}%</span>
+          <div style={{ flex: 1, height: 12, borderRadius: 99, background: "#3A2E25", position: "relative" }} aria-hidden>
+            <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${(p / 5) * 100}%`, background: "#F0B13A", borderRadius: 99 }} />
+            <div style={{ position: "absolute", top: -12, left: `calc(${(p / 5) * 100}% - 18px)`, width: 36, height: 36, borderRadius: 99, background: "#F0B13A", boxShadow: "0 0 0 8px rgba(240,177,58,.25)" }} />
+          </div>
+          <span className="h-display" style={{ fontSize: 72, color: "var(--color-saffron)", minWidth: 170, textAlign: "right" }}>{p.toFixed(1).replace(".0", "")}%</span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginTop: 40 }}>
           <div style={{ background: "var(--color-soil2)", borderRadius: 24, padding: 26 }}>
@@ -104,13 +105,12 @@ export function OnePercentSlide({ slide }: SlideProps) {
       <Abs x={880} y={150} w={600} h={660}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignContent: "flex-start", height: "100%" }} aria-hidden>
           {Array.from({ length: dots }).map((_, k) => (
-            <motion.span key={k} initial={{ scale: 0, y: -20 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 400, damping: 18, delay: (k % 30) * 0.01 }}
+            <motion.span key={k} initial={{ scale: 0, y: -20 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 400, damping: 18 }}
               style={{ width: 26, height: 26, borderRadius: 8, background: k % 7 === 0 ? "#F0B13A" : "#C75B30" }} />
           ))}
-          {p === 0 && <div style={{ color: "var(--color-dust)", font: "500 26px var(--font-sans)", alignSelf: "center", margin: "auto" }}>Move the slider →<br />each square ≈ 200 businesses</div>}
         </div>
+        {dots > 0 && <div style={{ position: "absolute", bottom: 0, font: "500 18px var(--font-sans)", color: "var(--color-dust)" }}>Each square ≈ 200 businesses</div>}
       </Abs>
-      {p > 0 && <Restart dark onClick={() => { setP(0); setRun((r) => r + 1); }} />}
     </Bg>
   );
 }

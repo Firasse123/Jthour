@@ -1,10 +1,10 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Abs, Bg, Head, ImageSlot, Restart, Rise, Text, fmt, useAutoplay, useCount, type SlideProps } from "./common";
+import { Abs, Bg, Head, ImageSlot, Rise, Text, fmt, useCount, type SlideProps } from "./common";
 
 /* ---------------- Sewing machine: hold to sew, it breaks, upgrade it ---------------- */
-export function AmiraSlide({ slide }: SlideProps) {
+export function AmiraSlide({ slide, step }: SlideProps) {
   const needle = useRef<SVGGElement>(null), wheel = useRef<SVGGElement>(null), fabric = useRef<SVGRectElement>(null), stitch = useRef<SVGLineElement>(null), machRef = useRef<SVGSVGElement>(null);
   const st = useRef({ sewing: false, dist: 0, phase: 0, health: 100, last: 0, raf: 0, made: 0 });
   const [made, setMade] = useState(0);
@@ -53,27 +53,20 @@ export function AmiraSlide({ slide }: SlideProps) {
   useEffect(() => () => cancelAnimationFrame(st.current.raf), []);
 
   const upgrade = () => { st.current.health = 100; setHealth(100); setBroken(false); setUpgraded(true); flags.current = { broken: false, upgraded: true }; paint(); };
-  // auto-play: sew → it breaks → upgrade → sew fast
-  const [run, setRun] = useState(0);
-  const autoOn = useRef(true);
-  const stopAuto = useAutoplay([[1500, () => start()]], run);
-  const manual = () => { autoOn.current = false; stopAuto(); };
-  useEffect(() => { if (broken && autoOn.current) { const t = setTimeout(() => upgrade(), 2200); return () => clearTimeout(t); } }, [broken]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (upgraded && autoOn.current) { const t0 = setTimeout(() => start(), 600); const t = setTimeout(() => stop(), 5000); return () => { clearTimeout(t0); clearTimeout(t); }; } }, [upgraded]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const reset = () => { autoOn.current = true; setRun((r) => r + 1); stop(); Object.assign(st.current, { dist: 0, phase: 0, health: 100, made: 0 }); setMade(0); setHealth(100); setBroken(false); setUpgraded(false); flags.current = { broken: false, upgraded: false }; setPops([]); paint(); };
+  const resetAll = () => { stop(); Object.assign(st.current, { dist: 0, phase: 0, health: 100, made: 0 }); setMade(0); setHealth(100); setBroken(false); setUpgraded(false); flags.current = { broken: false, upgraded: false }; setPops([]); paint(); };
+  // Next #1: she sews until the old machine breaks. Next #2: 3,000 TND → new machine sews fast.
+  useEffect(() => {
+    if (step <= 0) { resetAll(); return; }
+    if (step === 1) { resetAll(); const t = setTimeout(() => start(), 300); return () => clearTimeout(t); }
+    upgrade();
+    const t0 = setTimeout(() => start(), 700);
+    const t1 = setTimeout(() => stop(), 6000);
+    return () => { clearTimeout(t0); clearTimeout(t1); };
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const hb = upgraded ? 100 : Math.round(health);
   const col = upgraded || hb > 50 ? "#4E5D2F" : hb > 20 ? "#F0B13A" : "#C75B30";
   const body = upgraded ? "#4E5D2F" : "#C75B30";
-  const holdProps = (el: "btn" | "svg") => ({
-    onPointerDown: (e: React.PointerEvent) => { e.preventDefault(); manual(); (e.currentTarget as Element).setPointerCapture?.(e.pointerId); start(); },
-    onPointerUp: () => { if (!autoOn.current) stop(); }, onPointerCancel: () => { if (!autoOn.current) stop(); }, onLostPointerCapture: () => { if (!autoOn.current) stop(); },
-    onKeyDown: (e: React.KeyboardEvent) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); manual(); start(); } },
-    onKeyUp: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); stop(); } },
-    "data-el": el,
-  });
-
   return (
     <Bg>
       <Head slide={slide} size={104} w={520} y={80} />
@@ -89,26 +82,20 @@ export function AmiraSlide({ slide }: SlideProps) {
           <div style={{ height: 14, borderRadius: 99, background: "#E2D0AE", overflow: "hidden", marginTop: 12 }}><i style={{ display: "block", height: "100%", width: `${hb}%`, background: col, borderRadius: 99, transition: "width .2s, background .3s" }} /></div>
         </div>
       </Rise>
-      <Rise d={0.7} style={{ position: "absolute", left: 150, top: 720, display: "flex", gap: 12, flexWrap: "wrap", width: 600 }}>
-        <button className={`btn ${sewing ? "btn-terra" : "btn-dark"}`} style={{ touchAction: "none", userSelect: "none" }} {...holdProps("btn")}>
-          {broken ? "It's broken" : sewing ? (upgraded ? "Sewing fast…" : "Sewing…") : "Hold to sew"}
-        </button>
-        <AnimatePresence>
-          {broken && (
-            <motion.button className="btn" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }} onClick={() => { manual(); upgrade(); }}
-              style={{ background: "var(--color-saffron)", color: "var(--color-ink)", boxShadow: "0 0 0 8px rgba(240,177,58,.3)" }}>
-              Give her 3,000 TND →
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </Rise>
-      <Restart onClick={reset} style={{ right: 70, bottom: 40 }} />
+      <AnimatePresence>
+        {broken && !upgraded && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ position: "absolute", left: 150, top: 720, width: 470, font: "800 30px/1.3 var(--font-sans)", color: "var(--color-terra)" }}>Broken again. What if she had 3,000 TND?</motion.div>
+        )}
+        {upgraded && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ position: "absolute", left: 150, top: 720, width: 470, font: "800 30px/1.3 var(--font-sans)", color: "var(--color-olive)" }}>3,000 TND later: twice the output, no breakdowns.</motion.div>
+        )}
+      </AnimatePresence>
       <Rise d={0.2} style={{ position: "absolute", right: 90, top: 60, width: 300, height: 210 }}>
         <ImageSlot label="Amira in her workshop" style={{ width: "100%", height: "100%", boxShadow: "0 24px 50px rgba(80,50,20,.22)" }} />
       </Rise>
 
       <Rise d={0.3} style={{ position: "absolute", left: 640, top: 250, width: 900, height: 560 }}>
-        <svg ref={machRef} viewBox="0 0 900 560" width={900} height={560} tabIndex={0} role="button" aria-label="Amira's sewing machine. Press and hold to sew." style={{ cursor: "pointer", touchAction: "none" }} {...holdProps("svg")}>
+        <svg ref={machRef} viewBox="0 0 900 560" width={900} height={560} role="img" aria-label="Amira's sewing machine">
           <defs>
             <pattern id="fab" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#E9B7A3" /><path d="M0 20H40M20 0V40" stroke="#D99A82" strokeWidth="2" /></pattern>
             <clipPath id="fabClip"><rect x="40" y="430" width="820" height="70" rx="6" /></clipPath>
@@ -184,11 +171,9 @@ export function NeedSlide({ slide }: SlideProps) {
 }
 
 /* ---------------- The bank: checklist + Yes/No choice ---------------- */
-export function BankSlide({ slide }: SlideProps) {
+export function BankSlide({ slide, step }: SlideProps) {
   const d = slide.data as { checks: string[] };
-  const [pick, setPick] = useState<null | "yes" | "no">(null);
-  const [run, setRun] = useState(0);
-  const stopAuto = useAutoplay([[5500, () => setPick("no")]], run);
+  const no = step >= 1;
   return (
     <Bg>
       <Head slide={slide} size={92} w={760} />
@@ -202,28 +187,19 @@ export function BankSlide({ slide }: SlideProps) {
             {c}
           </div>
         ))}
-        <motion.div initial={{ opacity: 0, scale: 2, rotate: -20 }} animate={{ opacity: pick ? 1 : 0, scale: pick ? 1 : 2, rotate: -12 }} transition={{ type: "spring", stiffness: 200 }}
+        <motion.div initial={false} animate={{ opacity: no ? 1 : 0, scale: no ? 1 : 2, rotate: -12 }} transition={{ type: "spring", stiffness: 200 }}
           style={{ position: "absolute", right: 30, bottom: 26, border: "5px solid var(--color-terra)", color: "var(--color-terra)", borderRadius: 14, padding: "6px 20px", font: "900 44px var(--font-display)" }}>REJECTED</motion.div>
       </Rise>
       <Abs x={150} y={420} w={760}>
-        <Text d={0.5} size={34}>She has none of them. Would the bank say yes?</Text>
-        <Rise d={0.7} style={{ display: "flex", gap: 18, marginTop: 34 }}>
-          {(["yes", "no"] as const).map((o) => (
-            <motion.button key={o} className="btn" whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }} onClick={() => { stopAuto(); setPick(o); }}
-              style={{ fontSize: 34, padding: "22px 54px", background: pick === o ? (o === "no" ? "var(--color-olive)" : "var(--color-terra)") : "var(--color-ink)", color: "var(--color-cream)" }}>
-              {o === "yes" ? "Yes" : "No"}
-            </motion.button>
-          ))}
-        </Rise>
+        <Text d={0.5} size={36}>A salary slip, a guarantee, collateral. She has none of them.</Text>
         <AnimatePresence>
-          {pick && (
-            <motion.p key={pick} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ font: "600 30px var(--font-sans)", marginTop: 34, color: pick === "no" ? "var(--color-olive)" : "var(--color-terra)" }}>
-              {pick === "no" ? "Right. 0 of 3 boxes ticked. The answer is no." : "Not this time: 0 of 3 boxes ticked. The answer is no."}
+          {no && (
+            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="h-display" style={{ fontSize: 64, marginTop: 40, color: "var(--color-terra)" }}>
+              The answer is no.
             </motion.p>
           )}
         </AnimatePresence>
       </Abs>
-      {pick && <Restart onClick={() => { setPick(null); setRun((r) => r + 1); }} />}
     </Bg>
   );
 }

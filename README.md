@@ -1,6 +1,6 @@
 # Jthour · Invest in your roots
 
-Interactive pitch presentation (33 slides) with a presenter space and a phone remote.
+Interactive pitch presentation (28 slides) with a presenter space and a phone remote.
 Built with Next.js (App Router), TypeScript, Tailwind CSS and Framer Motion.
 
 ## Run locally
@@ -15,26 +15,27 @@ npm run build && npm start   # production build
 
 | Key | Action |
 | --- | --- |
-| ← → (or Space, PageUp/PageDown) | previous / next slide |
+| → (or Space, Enter, PageDown, a click on the slide) | play the slide's next animation, then go to the next slide |
+| ← (or PageUp) | go back one animation / one slide |
 | F | fullscreen |
 | O | overview of all slides |
 | Home / End | first / last slide |
 | Esc | close the overview or the QR code |
 
-Each interaction has its own **Restart** button.
+No clicking on the slides is needed: every animation (flip cards, the sewing machine, reveals…) plays on Next. The number of animations per slide is the `steps` field in `content/slides.ts`.
 
 ## Presenter space (`/presenter`)
 
 1. On the computer: **Launch the projection**. The slides open with a QR code and a 6-character code.
 2. On the phone: scan the QR code, or open `/presenter` and type the code.
-3. The phone shows Previous / Next, the slide list, **SAY NOW** and **NEXT** notes, and a timer (15:00 goal).
+3. The phone shows Prev / Next (Next plays the slide's animations first, the button says “Play ▶” while some are left), the slide list, **SAY NOW** and **NEXT** notes, and a timer (15:00 goal).
 
 Rehearsal mode with the notes only: `/presenter?repeter`.
 
 ## Editing the content
 
 Everything the audience sees or hears is in **`content/slides.ts`**:
-titles, texts, presenter notes (`notes`), quiz questions, poll options, numbers.
+titles, texts, presenter notes (`notes`), the number of animations per slide (`steps`), numbers.
 Each slide has a `kind` that selects its visual in `components/registry.tsx`.
 
 Images of real people: the slides show an "Image to add" frame (`ImageSlot` in `components/slides/common.tsx`).

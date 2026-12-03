@@ -68,12 +68,6 @@ export function TitleSlide({ slide }: SlideProps) {
           <div style={{ font: "500 20px var(--font-sans)", color: "var(--color-muted)", marginTop: 12 }}>{meta.presenters.join(" · ")}</div>
         </Rise>
       </Abs>
-      <Rise d={2.4} style={{ position: "absolute", left: 0, right: 0, bottom: 110, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
-        <span style={{ color: "#D8C7A6", font: "500 20px var(--font-sans)", display: "flex", gap: 12, alignItems: "center" }}>
-          <i style={{ width: 12, height: 12, borderRadius: 99, background: "var(--color-saffron)", boxShadow: "0 0 18px var(--color-saffron)", animation: "pulse 1.6s infinite" }} />
-          Move through the soil · click to plant a seed
-        </span>
-      </Rise>
     </Bg>
   );
 }
@@ -106,7 +100,7 @@ export function PlanSlide({ slide }: SlideProps) {
       ))}
       <Rise d={0.4} style={{ position: "absolute", right: 120, top: 120, width: 480 }}>
         <motion.div style={{ background: "var(--color-cream)", borderRadius: 28, padding: 34, boxShadow: "0 30px 60px rgba(0,0,0,.35)", minHeight: 220 }} aria-live="polite">
-          <div style={{ font: "700 18px var(--font-sans)", color: "var(--color-terra)" }}>{s ? `Section ${String(s.n).padStart(2, "0")} · ${s.speaker}` : "Hover a root"}</div>
+          <div style={{ font: "700 18px var(--font-sans)", color: "var(--color-terra)" }}>{s ? `Section ${String(s.n).padStart(2, "0")} · ${s.speaker}` : "8 sections"}</div>
           <div className="h-display" style={{ fontSize: 44, marginTop: 10, lineHeight: 1.05 }}>{s ? s.title : "Every section grows from Amira's story."}</div>
           <div style={{ font: "500 19px var(--font-sans)", color: "var(--color-muted)", marginTop: 14 }}>{s ? s.summary : "Firas: sections 1–4 · Youssef: sections 5–8"}</div>
         </motion.div>

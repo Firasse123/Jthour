@@ -1,7 +1,7 @@
 "use client";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useState } from "react";
-import { Abs, Bg, Head, Restart, Rise, Text, fmt, useAutoplay, useCount, type SlideProps } from "./common";
+import { Abs, Bg, Head, Rise, Text, fmt, useAutoplay, useCount, type SlideProps } from "./common";
 import { TN_CITIES, TN_H, TN_W, TUNISIA_PATH } from "@/lib/tunisia";
 
 const COAST = ["Bizerte", "Tunis", "Nabeul", "Sousse", "Monastir", "Sfax"];
@@ -61,20 +61,16 @@ export function BigNumberSlide({ slide }: SlideProps) {
   );
 }
 
-/* Gauge ~25% + hand-raise poll */
-export function GaugeSlide({ slide }: SlideProps) {
-  const d = slide.data as { value: number; poll: string };
+/* Two problems: gauge ~25% (cost) then limited capital */
+export function GaugeSlide({ slide, step }: SlideProps) {
+  const d = slide.data as { value: number };
   const v = useCount(d.value, 2, 0.6);
-  const [hands, setHands] = useState(0);
-  const a = Math.PI * (1 - v / 50); // 0..50% scale
+  const a = Math.PI * (1 - v / 50);
   const nx = 360 + Math.cos(a) * 230, ny = 330 - Math.sin(a) * 230;
   return (
     <Bg dark>
-      <Head slide={slide} dark size={84} w={800} />
-      <Abs x={150} y={270} w={640}>
-        <Text dark size={30}>Average effective rate on a microloan. And institutions borrow at high cost too: that cost ends up with the borrower.</Text>
-      </Abs>
-      <Rise d={0.2} style={{ position: "absolute", left: 110, top: 430, width: 720, height: 360 }}>
+      <Head slide={slide} dark size={92} w={800} />
+      <Rise d={0.2} style={{ position: "absolute", left: 110, top: 300, width: 720, height: 360 }}>
         <svg viewBox="0 0 720 360" width={720} height={360} role="img" aria-label={`Gauge showing about ${d.value} percent`}>
           <path d="M100 330 A260 260 0 0 1 620 330" fill="none" stroke="#3A2E25" strokeWidth={40} strokeLinecap="round" />
           <motion.path d="M100 330 A260 260 0 0 1 620 330" fill="none" stroke="url(#g)" strokeWidth={40} strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: d.value / 50 }} transition={{ duration: 2, delay: 0.6, ease: [0.16, 1, 0.3, 1] }} />
@@ -86,21 +82,22 @@ export function GaugeSlide({ slide }: SlideProps) {
           <text x={620} y={358} textAnchor="middle" fill="#A99A82" fontFamily="Inter" fontSize={18}>50%</text>
         </svg>
       </Rise>
-      <Rise d={0.8} style={{ position: "absolute", left: 960, top: 150, width: 520, background: "var(--color-cream)", borderRadius: 32, padding: 40, boxShadow: "0 30px 60px rgba(0,0,0,.35)" }}>
-        <div style={{ font: "700 18px var(--font-sans)", color: "var(--color-terra)", letterSpacing: ".06em" }}>HAND POLL</div>
-        <div className="h-display" style={{ fontSize: 38, marginTop: 10, lineHeight: 1.1 }}>{d.poll}</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 24, marginTop: 34 }}>
-          <motion.button className="btn btn-terra" whileTap={{ scale: 0.9 }} onClick={() => setHands((h) => h + 1)} style={{ fontSize: 30, padding: "22px 34px" }} aria-label="Add one raised hand">✋ +1</motion.button>
-          <AnimatePresence mode="popLayout">
-            <motion.span key={hands} className="h-display" initial={{ y: -30, opacity: 0, scale: 1.4 }} animate={{ y: 0, opacity: 1, scale: 1 }} style={{ fontSize: 110, color: "var(--color-ink)", fontVariantNumeric: "tabular-nums" }}>{hands}</motion.span>
-          </AnimatePresence>
-          <button className="btn btn-ghost" onClick={() => setHands((h) => Math.max(0, h - 1))} aria-label="Remove one hand" style={{ color: "var(--color-ink)" }}>−1</button>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 22, minHeight: 40 }} aria-hidden>
-          {Array.from({ length: Math.min(hands, 40) }).map((_, k) => <motion.i key={k} initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ width: 22, height: 22, borderRadius: 99, background: "var(--color-terra)" }} />)}
-        </div>
-      </Rise>
-      {hands > 0 && <Restart dark onClick={() => setHands(0)} />}
+      <Abs x={950} y={150} w={520} style={{ display: "grid", gap: 26 }}>
+        <Rise d={0.6}>
+          <div style={{ background: "var(--color-terra)", color: "var(--color-cream)", borderRadius: 32, padding: 36 }}>
+            <div style={{ font: "700 18px var(--font-sans)", opacity: 0.85 }}>PROBLEM 1</div>
+            <div className="h-display" style={{ fontSize: 48, marginTop: 8 }}>It&apos;s expensive.</div>
+            <div style={{ font: "500 24px/1.4 var(--font-sans)", marginTop: 10 }}>Average effective rate on a microloan: around 25%.</div>
+          </div>
+        </Rise>
+        <motion.div initial={false} animate={{ opacity: step >= 1 ? 1 : 0, y: step >= 1 ? 0 : 40 }} transition={{ type: "spring", stiffness: 110, damping: 16 }}
+          style={{ background: "var(--color-cream)", color: "var(--color-ink)", borderRadius: 32, padding: 36 }}>
+          <div style={{ font: "700 18px var(--font-sans)", color: "var(--color-terra)" }}>PROBLEM 2</div>
+          <div className="h-display" style={{ fontSize: 48, marginTop: 8 }}>Capital is limited.</div>
+          <div style={{ font: "500 24px/1.4 var(--font-sans)", marginTop: 10 }}>Institutions borrow at high cost, and that cost ends up with the borrower.</div>
+        </motion.div>
+      </Abs>
+      <Abs x={150} y={700} w={700}><Text dark d={1.2} size={22} style={{ color: "var(--color-dust)" }}>Source: Autorité de Contrôle de la Microfinance (ACM), end of 2024</Text></Abs>
     </Bg>
   );
 }
