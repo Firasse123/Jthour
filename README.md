@@ -1,6 +1,6 @@
 # Jthour · Invest in your roots
 
-Interactive pitch presentation (28 slides) with a presenter space and a phone remote.
+Interactive pitch presentation (27 slides) with a presenter space and a phone remote.
 Built with Next.js (App Router), TypeScript, Tailwind CSS and Framer Motion.
 
 ## Run locally
@@ -40,7 +40,6 @@ Each slide has a `kind` that selects its visual in `components/registry.tsx`.
 
 Amira (a fictional character) is drawn as an original SVG illustration in `components/slides/illustrations.tsx` (`AmiraWorkshop`). To use a photo instead, put it in `public/` and replace `<AmiraWorkshop />` with `<img src="/your-file.jpg" style={{ width: "100%", height: "100%", objectFit: "cover" }} />`.
 
-The survey slide uses `[X]` and `[Y]%` placeholders: replace them with your real results or remove the slide.
 
 ## Phone ↔ PC sync (environment variables)
 

@@ -145,11 +145,6 @@ export const slides: Slide[] = [
     ] },
     notes: "Thank you, Firas. The first question anyone asks: why trust an app with your money? Three reasons. (Next) We never pick borrowers: licensed partners do. (Next) Full transparency: every repayment in real time. (Next) News from the field: a photo when the machine arrives. It isn't a donation that disappears. It's a relationship.",
   },
-  {
-    id: "survey", kind: "survey", section: 5, speaker: "Youssef", title: "We asked them.",
-    data: { respondents: "[X]", yes: "[Y]%", worry: "Trust" },
-    notes: "(Only if you ran the survey.) We surveyed [X] Tunisians living abroad. [Y]% said they would lend to an entrepreneur in their region. Their biggest worry was trust, exactly why we only work with licensed institutions.",
-  },
 
   /* ---------------- 6 · BUSINESS MODEL ---------------- */
   {
