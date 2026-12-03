@@ -2,7 +2,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { meta, sections } from "@/content/slides";
-import { Abs, Bg, Head, Rise, RootPath, type SlideProps } from "./common";
+import { Abs, Bg, Head, Rise, RootPath, useAutoplay, type SlideProps } from "./common";
 
 const COLS = ["#C75B30", "#F0B13A", "#E8D3A8", "#9DB05A"];
 const DEFAULT_SEEDS = [[800, 5, 10], [300, 2, 6], [1300, 2, 6]];
@@ -80,6 +80,7 @@ export function TitleSlide({ slide }: SlideProps) {
 
 export function PlanSlide({ slide }: SlideProps) {
   const [hot, setHot] = useState<number | null>(null);
+  const stopAuto = useAutoplay([...sections.map((_, k) => [2600 + k * 1100, () => setHot(k)] as [number, () => void]), [2600 + sections.length * 1100, () => setHot(null)]]);
   const pos = sections.map((_, k) => ({ x: 210 + k * 125, y: k % 2 ? 720 : 620 }));
   const s = hot === null ? null : sections[hot];
   return (
@@ -95,7 +96,7 @@ export function PlanSlide({ slide }: SlideProps) {
       </svg>
       {pos.map((p, k) => (
         <motion.button key={k}
-          onPointerEnter={() => setHot(k)} onPointerLeave={() => setHot(null)} onFocus={() => setHot(k)} onBlur={() => setHot(null)} onClick={() => setHot(k)}
+          onPointerEnter={() => { stopAuto(); setHot(k); }} onPointerLeave={() => setHot(null)} onFocus={() => { stopAuto(); setHot(k); }} onBlur={() => setHot(null)} onClick={() => { stopAuto(); setHot(k); }}
           initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.8 + k * 0.1, type: "spring" }}
           style={{ position: "absolute", left: p.x - 75, top: p.y - 17, width: 150, background: "none", border: 0, color: "var(--color-cream)", font: "600 19px var(--font-sans)", cursor: "pointer", textAlign: "center" }}>
           <b style={{ display: "block", margin: "0 auto 14px", width: 34, height: 34, borderRadius: 99, background: k < 4 ? "#C75B30" : "#9DB05A", transform: hot === k ? "scale(1.35)" : "none", boxShadow: hot === k ? `0 0 0 14px ${k < 4 ? "rgba(199,91,48,.3)" : "rgba(157,176,90,.3)"}, 0 0 40px ${k < 4 ? "#C75B30" : "#9DB05A"}` : "none", transition: "all .3s" }} />
@@ -104,7 +105,7 @@ export function PlanSlide({ slide }: SlideProps) {
         </motion.button>
       ))}
       <Rise d={0.4} style={{ position: "absolute", right: 120, top: 120, width: 480 }}>
-        <motion.div whileHover={{ rotate: 0, scale: 1.02 }} style={{ background: "var(--color-cream)", borderRadius: 28, padding: 34, rotate: -2, boxShadow: "0 30px 60px rgba(0,0,0,.35)", minHeight: 220 }} aria-live="polite">
+        <motion.div style={{ background: "var(--color-cream)", borderRadius: 28, padding: 34, boxShadow: "0 30px 60px rgba(0,0,0,.35)", minHeight: 220 }} aria-live="polite">
           <div style={{ font: "700 18px var(--font-sans)", color: "var(--color-terra)" }}>{s ? `Section ${String(s.n).padStart(2, "0")} · ${s.speaker}` : "Hover a root"}</div>
           <div className="h-display" style={{ fontSize: 44, marginTop: 10, lineHeight: 1.05 }}>{s ? s.title : "Every section grows from Amira's story."}</div>
           <div style={{ font: "500 19px var(--font-sans)", color: "var(--color-muted)", marginTop: 14 }}>{s ? s.summary : "Firas: sections 1–4 · Youssef: sections 5–8"}</div>

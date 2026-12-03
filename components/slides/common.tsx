@@ -1,6 +1,6 @@
 "use client";
 import { motion, animate, useReducedMotion } from "framer-motion";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { sections, type Slide } from "@/content/slides";
 
 export type SlideProps = { slide: Slide };
@@ -95,4 +95,21 @@ export function ImageSlot({ label, style }: { label: string; style?: CSSProperti
       <span style={{ font: "500 16px var(--font-sans)", marginTop: 4 }}>{label}</span>
     </div>
   );
+}
+
+/**
+ * Auto-play timeline: runs each [delayMs, action] when the slide appears,
+ * so the presenter only has to press Next. Changing `run` (e.g. on Restart) replays it.
+ * Call the returned function to stop the remaining steps (when the presenter takes over).
+ */
+export function useAutoplay(steps: [number, () => void][], run = 0) {
+  const on = useRef(true);
+  const ref = useRef(steps);
+  ref.current = steps;
+  useEffect(() => {
+    on.current = true;
+    const ts = ref.current.map(([t], k) => setTimeout(() => { if (on.current) ref.current[k][1](); }, t));
+    return () => ts.forEach(clearTimeout);
+  }, [run]);
+  return () => { on.current = false; };
 }

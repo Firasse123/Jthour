@@ -1,15 +1,15 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { Abs, Bg, Head, Restart, Rise, Text, fmt, useCount, type SlideProps } from "./common";
+import { Abs, Bg, Head, Restart, Rise, Text, fmt, useAutoplay, useCount, type SlideProps } from "./common";
+import { TN_CITIES, TN_H, TN_W, TUNISIA_PATH } from "@/lib/tunisia";
 
-/* Stylised Tunisia outline (schematic, not to scale). x=(lon-7.5)*80, y=(37.5-lat)*80 */
-const TUNISIA = "M100 44 L190 18 L284 34 L248 88 L251 134 L266 138 L285 160 L261 221 L208 290 L280 296 L290 320 L320 344 L300 420 L224 520 L128 584 L120 480 L64 400 L20 336 L24 280 L64 200 L64 120 L88 48 Z";
-const COAST = [{ n: "Tunis", x: 214, y: 56 }, { n: "Sousse", x: 251, y: 134 }, { n: "Sfax", x: 261, y: 221 }, { n: "Monastir", x: 266, y: 146 }, { n: "Bizerte", x: 190, y: 22 }, { n: "Nabeul", x: 244, y: 80 }];
-const INTERIOR = [{ n: "Kasserine", x: 107, y: 186 }, { n: "Siliana", x: 150, y: 114 }, { n: "Sidi Bouzid", x: 158, y: 197 }, { n: "Kairouan", x: 208, y: 146 }, { n: "Gafsa", x: 102, y: 246 }, { n: "Tataouine", x: 236, y: 366 }];
+const COAST = ["Bizerte", "Tunis", "Nabeul", "Sousse", "Monastir", "Sfax"];
+const INTERIOR = ["Jendouba", "Le Kef", "Siliana", "Kasserine", "Sidi Bouzid", "Kairouan", "Gafsa", "Tataouine"];
 
 export function MapSlide({ slide }: SlideProps) {
   const [hover, setHover] = useState<string | null>(null);
+  const stopAuto = useAutoplay([...INTERIOR.map((n, k) => [4200 + k * 900, () => setHover(n)] as [number, () => void]), [4200 + INTERIOR.length * 900, () => setHover(null)]]);
   return (
     <Bg dark>
       <Head slide={slide} dark size={88} w={720} />
@@ -18,24 +18,23 @@ export function MapSlide({ slide }: SlideProps) {
         <span style={{ display: "flex", gap: 10, alignItems: "center" }}><i style={{ width: 18, height: 18, borderRadius: 4, background: "#E8D3A8" }} />Banks concentrated on the coast</span>
         <span style={{ display: "flex", gap: 10, alignItems: "center" }}><i style={{ width: 18, height: 18, borderRadius: 99, background: "var(--color-terra)", boxShadow: "0 0 14px var(--color-terra)" }} />Interior regions</span>
       </Rise>
-      <Rise d={0.2} style={{ position: "absolute", left: 960, top: 40, width: 520, height: 820 }}>
-        <svg viewBox="-20 -10 360 620" width={520} height={820} role="img" aria-label="Schematic map of Tunisia: banks on the coast, interior regions highlighted">
-          <motion.path d={TUNISIA} fill="#2E241D" stroke="#E8D3A8" strokeWidth={2.5} strokeLinejoin="round" initial={{ pathLength: 0, fillOpacity: 0 }} animate={{ pathLength: 1, fillOpacity: 1 }} transition={{ duration: 2 }} />
-          {COAST.map((c, k) => (
-            <motion.g key={c.n} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.6 + k * 0.12 }}>
-              {[0, 1, 2].map((j) => <rect key={j} x={c.x - 9 + j * 7} y={c.y - 6 - j * 2} width={6} height={12 + j * 4} fill="#E8D3A8" rx={1} />)}
+      <Rise d={0.2} style={{ position: "absolute", left: 960, top: 30, width: 504, height: 840 }}>
+        <svg viewBox={`-10 -10 ${TN_W + 20} ${TN_H + 20}`} width={504} height={840} role="img" aria-label="Map of Tunisia: banks on the coast, interior regions highlighted">
+          <motion.path d={TUNISIA_PATH} fill="#2E241D" stroke="#E8D3A8" strokeWidth={1.6} strokeLinejoin="round" initial={{ pathLength: 0, fillOpacity: 0 }} animate={{ pathLength: 1, fillOpacity: 1 }} transition={{ duration: 2.2 }} />
+          {COAST.map((n, k) => { const [x, y] = TN_CITIES[n]; return (
+            <motion.g key={n} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8 + k * 0.12 }}>
+              {[0, 1, 2].map((j) => <rect key={j} x={x - 9 + j * 7} y={y - 6 - j * 2} width={6} height={12 + j * 4} fill="#E8D3A8" rx={1} />)}
             </motion.g>
-          ))}
-          {INTERIOR.map((c, k) => (
-            <motion.g key={c.n} initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 2.6 + k * 0.25, type: "spring" }}
-              style={{ cursor: "pointer", transformOrigin: `${c.x}px ${c.y}px` }} onPointerEnter={() => setHover(c.n)} onPointerLeave={() => setHover(null)}>
-              <circle cx={c.x} cy={c.y} r={hover === c.n ? 22 : 14} fill="rgba(199,91,48,.25)" style={{ transition: "r .2s" }}><animate attributeName="r" values="10;22;10" dur="2.4s" repeatCount="indefinite" /></circle>
-              <circle cx={c.x} cy={c.y} r={7} fill="#C75B30" />
-              <text x={c.x + 12} y={c.y + 5} fill="#FBF4E6" fontSize={hover === c.n ? 17 : 13} fontFamily="Inter" fontWeight={600}>{c.n}</text>
+          ); })}
+          {INTERIOR.map((n, k) => { const [x, y] = TN_CITIES[n]; const on = hover === n; return (
+            <motion.g key={n} initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 2.6 + k * 0.18, type: "spring" }}
+              style={{ cursor: "pointer", transformOrigin: `${x}px ${y}px` }} onPointerEnter={() => { stopAuto(); setHover(n); }} onPointerLeave={() => setHover(null)}>
+              <circle cx={x} cy={y} r={on ? 20 : 12} fill="rgba(199,91,48,.28)" style={{ transition: "r .25s" }} />
+              <circle cx={x} cy={y} r={on ? 8 : 6} fill="#C75B30" style={{ transition: "r .25s" }} />
+              <text x={n === "Sidi Bouzid" || n === "Kairouan" ? x + 10 : x - 10} y={y + 4} textAnchor={n === "Sidi Bouzid" || n === "Kairouan" ? "start" : "end"} fill={on ? "#F0B13A" : "#FBF4E6"} fontSize={on ? 16 : 12} fontFamily="Inter" fontWeight={600} style={{ transition: "all .25s" }}>{n}</text>
             </motion.g>
-          ))}
+          ); })}
         </svg>
-        <span style={{ position: "absolute", right: 0, bottom: 0, font: "500 14px var(--font-sans)", color: "var(--color-dust)" }}>Schematic map</span>
       </Rise>
     </Bg>
   );

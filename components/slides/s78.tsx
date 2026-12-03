@@ -1,11 +1,13 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Abs, Bg, Head, Restart, Rise, RootPath, Text, type SlideProps } from "./common";
+import { Abs, Bg, Head, Restart, Rise, RootPath, Text, useAutoplay, type SlideProps } from "./common";
 
 /* ---------------- Kiva vs Jthour: global → local ---------------- */
 export function KivaSlide({ slide }: SlideProps) {
   const [local, setLocal] = useState(false);
+  const [run, setRun] = useState(0);
+  const stopAuto = useAutoplay([[4500, () => setLocal(true)]], run);
   const pts = Array.from({ length: 14 }).map((_, k) => { const a = k * 2.399; const r = 60 + ((k * 37) % 160); return { x: 1110 + Math.cos(a) * r, y: 450 + Math.sin(a) * r * 0.9 }; });
   return (
     <Bg dark>
@@ -27,7 +29,7 @@ export function KivaSlide({ slide }: SlideProps) {
           </motion.div>
         </AnimatePresence>
         <Rise d={0.4} style={{ display: "flex", gap: 14, marginTop: 40 }}>
-          <button className="btn" onClick={() => setLocal((l) => !l)} style={{ background: local ? "var(--color-cream)" : "var(--color-saffron)", color: "var(--color-ink)" }}>{local ? "← Back to global" : "Zoom into Kasserine →"}</button>
+          <button className="btn" onClick={() => { stopAuto(); setLocal((l) => !l); }} style={{ background: local ? "var(--color-cream)" : "var(--color-saffron)", color: "var(--color-ink)" }}>{local ? "← Back to global" : "Zoom into Kasserine →"}</button>
         </Rise>
         <Rise d={0.6} style={{ font: "500 18px var(--font-sans)", color: "var(--color-dust)", marginTop: 20 }}>Kiva figures: kiva.org</Rise>
       </Abs>
@@ -56,7 +58,7 @@ export function KivaSlide({ slide }: SlideProps) {
           )}
         </AnimatePresence>
       </motion.svg>
-      {local && <Restart dark onClick={() => setLocal(false)} style={{ bottom: 30 }} />}
+      {local && <Restart dark onClick={() => { setLocal(false); setRun((r) => r + 1); }} style={{ bottom: 30 }} />}
     </Bg>
   );
 }
@@ -67,6 +69,8 @@ export function ChallengeSlide({ slide }: SlideProps) {
   const [left, setLeft] = useState(TOTAL);
   const [run, setRun] = useState(false);
   const [answers, setAnswers] = useState(0);
+  const [play, setPlay] = useState(0);
+  const stopAuto = useAutoplay([[1500, () => setRun(true)]], play);
   const t = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => {
     if (!run) return;
@@ -81,8 +85,8 @@ export function ChallengeSlide({ slide }: SlideProps) {
       <Abs x={150} y={290} w={640}>
         <Text size={40} style={{ fontWeight: 700 }}>{slide.text}</Text>
         <Rise d={0.4} style={{ display: "flex", gap: 14, marginTop: 44, flexWrap: "wrap" }}>
-          {!run && left > 0 && <button className="btn btn-terra" onClick={() => setRun(true)}>{left === TOTAL ? "Start 30 s" : "Resume"}</button>}
-          {run && <button className="btn btn-dark" onClick={() => setRun(false)}>Pause</button>}
+          {!run && left > 0 && <button className="btn btn-terra" onClick={() => { stopAuto(); setRun(true); }}>{left === TOTAL ? "Start 30 s" : "Resume"}</button>}
+          {run && <button className="btn btn-dark" onClick={() => { stopAuto(); setRun(false); }}>Pause</button>}
           <button className="btn" style={{ background: "var(--color-olive)", color: "#fff" }} onClick={() => setAnswers((a) => a + 1)}>+1 answer ({answers})</button>
         </Rise>
       </Abs>
@@ -92,9 +96,9 @@ export function ChallengeSlide({ slide }: SlideProps) {
           <circle cx={260} cy={260} r={200} fill="none" stroke={left <= 5 ? "#C75B30" : "#4E5D2F"} strokeWidth={34} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - frac)} transform="rotate(-90 260 260)" style={{ transition: "stroke-dashoffset 1s linear, stroke .3s" }} />
           <text x={260} y={300} textAnchor="middle" fontFamily="Fraunces" fontWeight={900} fontSize={150} fill={left <= 5 ? "#C75B30" : "#1E1A16"}>{left}</text>
         </svg>
-        <AnimatePresence>{left === 0 && <motion.div initial={{ scale: 0 }} animate={{ scale: 1, rotate: -6 }} style={{ position: "absolute", left: 90, right: 90, top: 400, textAlign: "center", background: "var(--color-saffron)", borderRadius: 22, padding: 18, font: "900 38px var(--font-display)" }}>Time&apos;s up!</motion.div>}</AnimatePresence>
+        <AnimatePresence>{left === 0 && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ position: "absolute", left: 90, right: 90, top: 400, textAlign: "center", background: "var(--color-saffron)", borderRadius: 22, padding: 18, font: "900 38px var(--font-display)" }}>Time&apos;s up!</motion.div>}</AnimatePresence>
       </Rise>
-      {(left < TOTAL || answers > 0) && <Restart onClick={() => { setRun(false); setLeft(TOTAL); setAnswers(0); }} style={{ bottom: 30 }} />}
+      {(left < TOTAL || answers > 0) && <Restart onClick={() => { setRun(false); setLeft(TOTAL); setAnswers(0); setPlay((x) => x + 1); }} style={{ bottom: 30 }} />}
     </Bg>
   );
 }
@@ -103,13 +107,15 @@ export function ChallengeSlide({ slide }: SlideProps) {
 export function ImpactSlide({ slide }: SlideProps) {
   const d = slide.data as { items: { k: string; v: string }[] };
   const [open, setOpen] = useState<number | null>(null);
+  const [run, setRun] = useState(0);
+  const stopAuto = useAutoplay(d.items.map((_, k) => [1500 + k * 2300, () => setOpen(k)] as [number, () => void]), run);
   const icons = ["M3 12h18M12 3v18", "M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 21a8 8 0 0 1 16 0", "M12 3a5 5 0 0 1 0 10a5 5 0 0 1 0-10zM12 13v8M9 18h6", "M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H7"];
   return (
     <Bg dark>
       <Head slide={slide} dark size={84} w={1300} />
       <Abs x={150} y={310} w={1300} style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24 }}>
         {d.items.map((it, k) => (
-          <motion.button key={it.k} layout onClick={() => setOpen(open === k ? null : k)} aria-expanded={open === k}
+          <motion.button key={it.k} layout onClick={() => { stopAuto(); setOpen(open === k ? null : k); }} aria-expanded={open === k}
             initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + k * 0.12 }} whileHover={{ y: -8 }}
             style={{ border: 0, cursor: "pointer", textAlign: "left", borderRadius: 32, padding: 32, minHeight: 400, background: open === k ? "var(--color-saffron)" : "var(--color-soil2)", color: open === k ? "var(--color-ink)" : "var(--color-cream)", display: "flex", flexDirection: "column", transition: "background .3s,color .3s" }}>
             <svg width={70} height={70} viewBox="0 0 24 24" fill="none" stroke={open === k ? "#1E1A16" : "#F0B13A"} strokeWidth={1.6} strokeLinecap="round" aria-hidden><path d={icons[k]} /></svg>
@@ -120,7 +126,7 @@ export function ImpactSlide({ slide }: SlideProps) {
         ))}
       </Abs>
       <Rise d={1} style={{ position: "absolute", left: 150, top: 760, font: "600 28px var(--font-sans)", color: "var(--color-saffron)" }}>Every machine bought is a young person who doesn&apos;t have to leave.</Rise>
-      {open !== null && <Restart dark onClick={() => setOpen(null)} style={{ bottom: 40 }} />}
+      {open !== null && <Restart dark onClick={() => { setOpen(null); setRun((r) => r + 1); }} style={{ bottom: 40 }} />}
     </Bg>
   );
 }
@@ -129,6 +135,8 @@ export function ImpactSlide({ slide }: SlideProps) {
 export function RoadmapSlide({ slide }: SlideProps) {
   const d = slide.data as { phases: { k: string; v: string }[] };
   const [p, setP] = useState(0);
+  const [run, setRun] = useState(0);
+  const stopAuto = useAutoplay([[2800, () => setP(1)], [5600, () => setP(2)]], run);
   const xs = [300, 800, 1300];
   return (
     <Bg>
@@ -139,7 +147,7 @@ export function RoadmapSlide({ slide }: SlideProps) {
         {xs.map((x, k) => k <= p && <RootPath key={k} d={`M${x} 470 C ${x - 20} 540, ${x + 30} 600, ${x} 660`} color="#4E5D2F" w={5} dur={0.8} />)}
       </svg>
       {d.phases.map((ph, k) => (
-        <motion.button key={ph.k} onClick={() => setP(k)} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + k * 0.2 }}
+        <motion.button key={ph.k} onClick={() => { stopAuto(); setP(k); }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + k * 0.2 }}
           style={{ position: "absolute", left: xs[k] - 210, top: 340, width: 420, border: 0, background: "none", cursor: "pointer", textAlign: "center" }} aria-pressed={k <= p}>
           <div style={{ font: "700 20px var(--font-sans)", color: k <= p ? "var(--color-terra)" : "var(--color-muted)" }}>Phase {k + 1}</div>
           <div className="h-display" style={{ fontSize: 48, color: "var(--color-ink)", marginTop: 4 }}>{ph.k}</div>
@@ -155,9 +163,9 @@ export function RoadmapSlide({ slide }: SlideProps) {
         </AnimatePresence>
       </Abs>
       <Rise d={0.8} style={{ position: "absolute", right: 70, top: 110, display: "flex", gap: 12 }}>
-        {p < 2 ? <button className="btn btn-terra" onClick={() => setP((x) => x + 1)}>Next phase →</button> : null}
+        {p < 2 ? <button className="btn btn-terra" onClick={() => { stopAuto(); setP((x) => x + 1); }}>Next phase →</button> : null}
       </Rise>
-      {p > 0 && <Restart onClick={() => setP(0)} style={{ bottom: 30 }} />}
+      {p > 0 && <Restart onClick={() => { setP(0); setRun((r) => r + 1); }} style={{ bottom: 30 }} />}
     </Bg>
   );
 }

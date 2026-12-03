@@ -8,7 +8,7 @@ import { cleanCode, useSync, type Msg } from "@/lib/sync";
 
 const W = 1600, H = 900;
 const pad = (n: number) => String(n).padStart(2, "0");
-const ROOT = "M20 0 C 12 120 30 200 18 320 C 8 430 32 520 20 640 C 12 740 26 820 20 900";
+const ROOT = "M20 0 V900";
 
 export default function Deck() {
   const [i, setI] = useState(0);
@@ -95,7 +95,7 @@ export default function Deck() {
         <div role="region" aria-roledescription="slide" aria-label={`Slide ${i + 1} of ${total}: ${slide.title}`}
           style={{ position: "absolute", left: "50%", top: "50%", width: W, height: H, transform: `translate(-50%,-50%) scale(${scale})`, transformOrigin: "center", overflow: "hidden", background: "var(--color-soil)" }}>
           <AnimatePresence mode="wait">
-            <motion.div key={slide.id} initial={{ opacity: 0, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.35 }} style={{ position: "absolute", inset: 0 }}>
+            <motion.div key={slide.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} style={{ position: "absolute", inset: 0 }}>
               {Comp ? <Comp slide={slide} /> : <div style={{ color: "#fff", padding: 100 }}>Unknown slide kind: {slide.kind}</div>}
             </motion.div>
           </AnimatePresence>
@@ -145,7 +145,7 @@ export default function Deck() {
                 {slides.map((s, k) => {
                   const se = sections.find((x) => x.n === s.section);
                   return (
-                    <motion.button key={s.id} onClick={() => { setI(k); setOverview(false); }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: k * 0.015 }} whileHover={{ y: -6, rotate: -1 }}
+                    <motion.button key={s.id} onClick={() => { setI(k); setOverview(false); }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: k * 0.015 }} whileHover={{ y: -6 }}
                       style={{ aspectRatio: "16/9", border: 0, borderRadius: 18, padding: 18, cursor: "pointer", textAlign: "left", display: "flex", flexDirection: "column", justifyContent: "space-between", background: k === i ? "#F0B13A" : s.section > 4 && s.section < 9 ? "#2E3A1E" : s.section >= 1 && s.section <= 4 ? "#3A2219" : "#2E241D", color: k === i ? "#1E1A16" : "#F2E6D0", boxShadow: k === i ? "0 0 0 4px #F0B13A" : "none" }}>
                       <small style={{ font: "600 13px var(--font-sans)", opacity: 0.8 }}>{pad(k + 1)} · {se ? se.title : s.section === 0 ? "Opening" : "Closing"}</small>
                       <span style={{ font: "900 22px/1.05 var(--font-display)" }}>{s.title}</span>

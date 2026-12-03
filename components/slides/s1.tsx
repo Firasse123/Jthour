@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Abs, Bg, Head, ImageSlot, Restart, Rise, Text, fmt, useCount, type SlideProps } from "./common";
+import { Abs, Bg, Head, ImageSlot, Restart, Rise, Text, fmt, useAutoplay, useCount, type SlideProps } from "./common";
 
 /* ---------------- Sewing machine: hold to sew, it breaks, upgrade it ---------------- */
 export function AmiraSlide({ slide }: SlideProps) {
@@ -53,15 +53,23 @@ export function AmiraSlide({ slide }: SlideProps) {
   useEffect(() => () => cancelAnimationFrame(st.current.raf), []);
 
   const upgrade = () => { st.current.health = 100; setHealth(100); setBroken(false); setUpgraded(true); flags.current = { broken: false, upgraded: true }; paint(); };
-  const reset = () => { stop(); Object.assign(st.current, { dist: 0, phase: 0, health: 100, made: 0 }); setMade(0); setHealth(100); setBroken(false); setUpgraded(false); flags.current = { broken: false, upgraded: false }; setPops([]); paint(); };
+  // auto-play: sew → it breaks → upgrade → sew fast
+  const [run, setRun] = useState(0);
+  const autoOn = useRef(true);
+  const stopAuto = useAutoplay([[1500, () => start()]], run);
+  const manual = () => { autoOn.current = false; stopAuto(); };
+  useEffect(() => { if (broken && autoOn.current) { const t = setTimeout(() => upgrade(), 2200); return () => clearTimeout(t); } }, [broken]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (upgraded && autoOn.current) { const t0 = setTimeout(() => start(), 600); const t = setTimeout(() => stop(), 5000); return () => { clearTimeout(t0); clearTimeout(t); }; } }, [upgraded]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const reset = () => { autoOn.current = true; setRun((r) => r + 1); stop(); Object.assign(st.current, { dist: 0, phase: 0, health: 100, made: 0 }); setMade(0); setHealth(100); setBroken(false); setUpgraded(false); flags.current = { broken: false, upgraded: false }; setPops([]); paint(); };
 
   const hb = upgraded ? 100 : Math.round(health);
   const col = upgraded || hb > 50 ? "#4E5D2F" : hb > 20 ? "#F0B13A" : "#C75B30";
   const body = upgraded ? "#4E5D2F" : "#C75B30";
   const holdProps = (el: "btn" | "svg") => ({
-    onPointerDown: (e: React.PointerEvent) => { e.preventDefault(); (e.currentTarget as Element).setPointerCapture?.(e.pointerId); start(); },
-    onPointerUp: stop, onPointerCancel: stop, onLostPointerCapture: stop,
-    onKeyDown: (e: React.KeyboardEvent) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); start(); } },
+    onPointerDown: (e: React.PointerEvent) => { e.preventDefault(); manual(); (e.currentTarget as Element).setPointerCapture?.(e.pointerId); start(); },
+    onPointerUp: () => { if (!autoOn.current) stop(); }, onPointerCancel: () => { if (!autoOn.current) stop(); }, onLostPointerCapture: () => { if (!autoOn.current) stop(); },
+    onKeyDown: (e: React.KeyboardEvent) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); e.stopPropagation(); manual(); start(); } },
     onKeyUp: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); stop(); } },
     "data-el": el,
   });
@@ -87,7 +95,7 @@ export function AmiraSlide({ slide }: SlideProps) {
         </button>
         <AnimatePresence>
           {broken && (
-            <motion.button className="btn" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }} onClick={upgrade}
+            <motion.button className="btn" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }} onClick={() => { manual(); upgrade(); }}
               style={{ background: "var(--color-saffron)", color: "var(--color-ink)", boxShadow: "0 0 0 8px rgba(240,177,58,.3)" }}>
               Give her 3,000 TND →
             </motion.button>
@@ -95,7 +103,7 @@ export function AmiraSlide({ slide }: SlideProps) {
         </AnimatePresence>
       </Rise>
       <Restart onClick={reset} style={{ right: 70, bottom: 40 }} />
-      <Rise d={0.2} style={{ position: "absolute", right: 90, top: 60, width: 300, height: 210, rotate: "4deg" }}>
+      <Rise d={0.2} style={{ position: "absolute", right: 90, top: 60, width: 300, height: 210 }}>
         <ImageSlot label="Amira in her workshop" style={{ width: "100%", height: "100%", boxShadow: "0 24px 50px rgba(80,50,20,.22)" }} />
       </Rise>
 
@@ -165,7 +173,7 @@ export function NeedSlide({ slide }: SlideProps) {
       <Abs x={150} y={660} w={1300} style={{ display: "flex", gap: 24 }}>
         {d.items.map((it, k) => (
           <motion.div key={it} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2 + k * 0.25 }}
-            whileHover={{ y: -8, rotate: k % 2 ? 1.5 : -1.5 }}
+            whileHover={{ y: -8 }}
             style={{ flex: 1, background: "var(--color-soil2)", border: "2px solid #4A3B2F", borderRadius: 24, padding: "26px 28px", color: "var(--color-cream)", font: "600 27px var(--font-sans)", display: "flex", gap: 18, alignItems: "center" }}>
             <span className="h-display" style={{ fontSize: 46, color: "var(--color-terra)" }}>{k + 1}</span>{it}
           </motion.div>
@@ -179,10 +187,12 @@ export function NeedSlide({ slide }: SlideProps) {
 export function BankSlide({ slide }: SlideProps) {
   const d = slide.data as { checks: string[] };
   const [pick, setPick] = useState<null | "yes" | "no">(null);
+  const [run, setRun] = useState(0);
+  const stopAuto = useAutoplay([[5500, () => setPick("no")]], run);
   return (
     <Bg>
       <Head slide={slide} size={92} w={760} />
-      <Rise d={0.3} style={{ position: "absolute", left: 980, top: 90, width: 470, background: "#fff", borderRadius: 26, padding: "34px 36px", boxShadow: "0 30px 60px rgba(80,50,20,.18)", rotate: "2deg" }}>
+      <Rise d={0.3} style={{ position: "absolute", left: 980, top: 90, width: 470, background: "#fff", borderRadius: 26, padding: "34px 36px", boxShadow: "0 30px 60px rgba(80,50,20,.18)" }}>
         <div style={{ font: "700 18px var(--font-sans)", color: "var(--color-muted)", letterSpacing: ".08em" }}>LOAN APPLICATION · BANK</div>
         <div className="h-display" style={{ fontSize: 34, margin: "10px 0 22px" }}>Required documents</div>
         {d.checks.map((c, k) => (
@@ -199,7 +209,7 @@ export function BankSlide({ slide }: SlideProps) {
         <Text d={0.5} size={34}>She has none of them. Would the bank say yes?</Text>
         <Rise d={0.7} style={{ display: "flex", gap: 18, marginTop: 34 }}>
           {(["yes", "no"] as const).map((o) => (
-            <motion.button key={o} className="btn" whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }} onClick={() => setPick(o)}
+            <motion.button key={o} className="btn" whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }} onClick={() => { stopAuto(); setPick(o); }}
               style={{ fontSize: 34, padding: "22px 54px", background: pick === o ? (o === "no" ? "var(--color-olive)" : "var(--color-terra)") : "var(--color-ink)", color: "var(--color-cream)" }}>
               {o === "yes" ? "Yes" : "No"}
             </motion.button>
@@ -213,7 +223,7 @@ export function BankSlide({ slide }: SlideProps) {
           )}
         </AnimatePresence>
       </Abs>
-      {pick && <Restart onClick={() => setPick(null)} />}
+      {pick && <Restart onClick={() => { setPick(null); setRun((r) => r + 1); }} />}
     </Bg>
   );
 }

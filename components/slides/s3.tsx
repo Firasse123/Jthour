@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { Abs, Bg, Head, Restart, Rise, RootPath, Text, fmt, useCount, type SlideProps } from "./common";
+import { Abs, Bg, Head, Restart, Rise, RootPath, Text, fmt, useAutoplay, useCount, type SlideProps } from "./common";
 
 export function RemittancesSlide({ slide }: SlideProps) {
   const d = slide.data as { value: number; unit: string; label: string; gdp: number };
@@ -35,6 +35,8 @@ const ICON: Record<string, string> = { "Family support": "M12 21s-7-4.5-7-10a4 4
 export function WhereSlide({ slide }: SlideProps) {
   const d = slide.data as { today: string[]; missing: string[] };
   const [view, setView] = useState<"today" | "missing">("today");
+  const [run, setRun] = useState(0);
+  const stopAuto = useAutoplay([[4500, () => setView("missing")]], run);
   const list = view === "today" ? d.today : d.missing;
   return (
     <Bg>
@@ -43,7 +45,7 @@ export function WhereSlide({ slide }: SlideProps) {
         <Text size={32}>{view === "today" ? "Mostly consumption. It's love, but it's not investment." : "What it rarely builds: the things that create jobs."}</Text>
         <Rise d={0.5} style={{ display: "inline-flex", marginTop: 40, background: "var(--color-sand2)", borderRadius: 999, padding: 6 }}>
           {(["today", "missing"] as const).map((v) => (
-            <button key={v} onClick={() => setView(v)} className="btn" style={{ position: "relative", background: "transparent", color: view === v ? "var(--color-cream)" : "var(--color-ink)", fontSize: 24 }}>
+            <button key={v} onClick={() => { stopAuto(); setView(v); }} className="btn" style={{ position: "relative", background: "transparent", color: view === v ? "var(--color-cream)" : "var(--color-ink)", fontSize: 24 }}>
               {view === v && <motion.span layoutId="pill" style={{ position: "absolute", inset: 0, borderRadius: 999, background: v === "today" ? "var(--color-terra)" : "var(--color-olive)", zIndex: 0 }} />}
               <span style={{ position: "relative" }}>{v === "today" ? "Where it goes today" : "What's missing"}</span>
             </button>
@@ -64,7 +66,7 @@ export function WhereSlide({ slide }: SlideProps) {
           </motion.div>
         </AnimatePresence>
       </Abs>
-      {view !== "today" && <Restart onClick={() => setView("today")} />}
+      {view !== "today" && <Restart onClick={() => { setView("today"); setRun((r) => r + 1); }} />}
     </Bg>
   );
 }
@@ -72,6 +74,8 @@ export function WhereSlide({ slide }: SlideProps) {
 export function OnePercentSlide({ slide }: SlideProps) {
   const d = slide.data as { total: number; avgLoan: number };
   const [p, setP] = useState(0);
+  const [run, setRun] = useState(0);
+  const stopAuto = useAutoplay([[1800, () => setP(0.5)], [2700, () => setP(1)]], run);
   const amount = (d.total * p) / 100;
   const biz = amount / d.avgLoan;
   const dots = Math.min(300, Math.round(biz / 200));
@@ -81,7 +85,7 @@ export function OnePercentSlide({ slide }: SlideProps) {
       <Rise d={0.3} style={{ position: "absolute", left: 150, top: 330, width: 640 }}>
         <label htmlFor="pct" style={{ font: "600 24px var(--font-sans)", color: "#E8DCC4" }}>Share of remittances lent to entrepreneurs</label>
         <div style={{ display: "flex", alignItems: "center", gap: 24, marginTop: 18 }}>
-          <input id="pct" type="range" min={0} max={5} step={0.5} value={p} onChange={(e) => setP(+e.target.value)}
+          <input id="pct" type="range" min={0} max={5} step={0.5} value={p} onChange={(e) => { stopAuto(); setP(+e.target.value); }}
             style={{ flex: 1, accentColor: "#F0B13A", height: 40 }} aria-valuetext={`${p} percent`} />
           <span className="h-display" style={{ fontSize: 72, color: "var(--color-saffron)", minWidth: 150, textAlign: "right" }}>{p}%</span>
         </div>
@@ -106,7 +110,7 @@ export function OnePercentSlide({ slide }: SlideProps) {
           {p === 0 && <div style={{ color: "var(--color-dust)", font: "500 26px var(--font-sans)", alignSelf: "center", margin: "auto" }}>Move the slider →<br />each square ≈ 200 businesses</div>}
         </div>
       </Abs>
-      {p > 0 && <Restart dark onClick={() => setP(0)} />}
+      {p > 0 && <Restart dark onClick={() => { setP(0); setRun((r) => r + 1); }} />}
     </Bg>
   );
 }
@@ -116,11 +120,12 @@ const REGIONS = [{ n: "Siliana", x: 1060, y: 640 }, { n: "Gafsa", x: 960, y: 760
 
 export function AttachmentSlide({ slide }: SlideProps) {
   const [hot, setHot] = useState<number | null>(null);
+  const stopAuto = useAutoplay([...CITIES.map((_, k) => [3200 + k * 1300, () => setHot(k)] as [number, () => void]), [3200 + CITIES.length * 1300, () => setHot(null)]]);
   return (
     <Bg dark>
       <Head slide={slide} dark size={96} w={720} />
       <Abs x={150} y={390} w={620}><Text dark size={34}>{slide.text}</Text></Abs>
-      <Rise d={0.6} style={{ position: "absolute", left: 150, top: 640, width: 600, font: "500 22px var(--font-sans)", color: "var(--color-dust)" }}>Hover a city: every Tunisian abroad is rooted somewhere.</Rise>
+      <Rise d={0.6} style={{ position: "absolute", left: 150, top: 640, width: 600, font: "500 22px var(--font-sans)", color: "var(--color-dust)" }}>Every Tunisian abroad is rooted somewhere.</Rise>
       <svg viewBox="0 0 1600 900" style={{ position: "absolute", inset: 0 }} aria-hidden>
         <line x1={820} y1={470} x2={1520} y2={470} stroke="#4A3B2F" strokeWidth={2} strokeDasharray="8 10" />
         <text x={1520} y={455} textAnchor="end" fill="#A99A82" fontFamily="Inter" fontSize={16}>abroad ↑ · home ↓</text>
@@ -128,7 +133,7 @@ export function AttachmentSlide({ slide }: SlideProps) {
           const r = REGIONS[k];
           const on = hot === null || hot === k;
           return (
-            <g key={c.n} style={{ opacity: on ? 1 : 0.2, transition: "opacity .3s", cursor: "pointer" }} onPointerEnter={() => setHot(k)} onPointerLeave={() => setHot(null)}>
+            <g key={c.n} style={{ opacity: on ? 1 : 0.2, transition: "opacity .3s", cursor: "pointer" }} onPointerEnter={() => { stopAuto(); setHot(k); }} onPointerLeave={() => setHot(null)}>
               <RootPath d={`M${c.x} ${c.y} C ${c.x} ${c.y + 220}, ${r.x} ${r.y - 260}, ${r.x} ${r.y}`} color={k % 2 ? "#9DB05A" : "#F0B13A"} w={hot === k ? 6 : 3.5} delay={0.6 + k * 0.25} dur={1.6} glow />
               <circle cx={c.x} cy={c.y} r={30} fill="transparent" />
               <circle cx={c.x} cy={c.y} r={9} fill="#FBF4E6" />

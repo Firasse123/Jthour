@@ -2,7 +2,7 @@
 import { AnimatePresence, Reorder, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { meta } from "@/content/slides";
-import { Abs, Bg, Head, Restart, Rise, RootPath, Text, fmt, type SlideProps } from "./common";
+import { Abs, Bg, Head, Restart, Rise, RootPath, Text, fmt, useAutoplay, type SlideProps } from "./common";
 
 /* ---------------- Logo: roots converge ---------------- */
 export function LogoSlide({ slide }: SlideProps) {
@@ -36,14 +36,17 @@ export function LogoSlide({ slide }: SlideProps) {
 export function FlipCardsSlide({ slide }: SlideProps) {
   const d = slide.data as { cards: { front: string; who: string; back: string }[] };
   const [open, setOpen] = useState<boolean[]>(d.cards.map(() => false));
+  const [run, setRun] = useState(0);
+  const flip = (k: number) => setOpen((o) => o.map((v, j) => (j === k ? !v : v)));
+  const stopAuto = useAutoplay(d.cards.map((_, k) => [1600 + k * 2200, () => setOpen((o) => o.map((v, j) => (j === k ? true : v)))] as [number, () => void]), run);
   const colors = ["#C75B30", "#F0B13A", "#4E5D2F"];
   return (
     <Bg>
       <Head slide={slide} size={92} />
-      <Rise d={0.2} style={{ position: "absolute", left: 150, top: 290, font: "500 24px var(--font-sans)", color: "var(--color-muted)" }}>Click each card to flip it.</Rise>
+      <Rise d={0.2} style={{ position: "absolute", left: 150, top: 290, font: "500 24px var(--font-sans)", color: "var(--color-muted)" }}>Three roles, one loan.</Rise>
       <Abs x={150} y={350} w={1300} h={480} style={{ display: "flex", gap: 34, perspective: 1600 }}>
         {d.cards.map((c, k) => (
-          <motion.button key={c.front} onClick={() => setOpen((o) => o.map((v, j) => (j === k ? !v : v)))}
+          <motion.button key={c.front} onClick={() => { stopAuto(); flip(k); }}
             initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0, rotateY: open[k] ? 180 : 0 }} transition={{ opacity: { delay: 0.3 + k * 0.15 }, y: { delay: 0.3 + k * 0.15 }, rotateY: { duration: 0.7, type: "spring", stiffness: 120, damping: 14 } }}
             whileHover={{ y: -10 }} aria-pressed={open[k]} aria-label={`${c.front}: ${open[k] ? c.back : "flip"}`}
             style={{ flex: 1, position: "relative", transformStyle: "preserve-3d", border: 0, background: "none", cursor: "pointer", padding: 0 }}>
@@ -61,7 +64,7 @@ export function FlipCardsSlide({ slide }: SlideProps) {
           </motion.button>
         ))}
       </Abs>
-      {open.some(Boolean) && <Restart onClick={() => setOpen(d.cards.map(() => false))} style={{ bottom: 30 }} />}
+      {open.some(Boolean) && <Restart onClick={() => { setOpen(d.cards.map(() => false)); setRun((r) => r + 1); }} style={{ bottom: 30 }} />}
     </Bg>
   );
 }
@@ -72,6 +75,8 @@ export function PhoneSlide({ slide }: SlideProps) {
   const [raised, setRaised] = useState(1650);
   const [lenders, setLenders] = useState(11);
   const done = raised >= d.goal;
+  const [run, setRun] = useState(0);
+  useAutoplay(Array.from({ length: Math.ceil((d.goal - 1650) / d.step) }).map((_, k) => [1600 + k * 420, () => { setRaised((r) => Math.min(d.goal, r + d.step)); setLenders((l) => l + 1); }] as [number, () => void]), run);
   const lend = () => { if (done) return; setRaised((r) => Math.min(d.goal, r + d.step)); setLenders((l) => l + 1); };
   return (
     <Bg dark>
@@ -88,7 +93,7 @@ export function PhoneSlide({ slide }: SlideProps) {
         </Rise>
         <Rise d={0.8} style={{ font: "500 16px var(--font-sans)", color: "var(--color-dust)", marginTop: 14 }}>Illustrative app mock-up.</Rise>
       </Abs>
-      <motion.div initial={{ y: 200, rotate: 8, opacity: 0 }} animate={{ y: 0, rotate: -4, opacity: 1 }} transition={{ type: "spring", stiffness: 80, delay: 0.3 }} whileHover={{ rotate: 0, scale: 1.02 }}
+      <motion.div initial={{ y: 200, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 80, delay: 0.3 }}
         style={{ position: "absolute", left: 980, top: 60, width: 400, height: 800, background: "#111", borderRadius: 56, padding: 16, boxShadow: "0 50px 100px rgba(0,0,0,.5)" }}>
         <div style={{ background: "var(--color-cream)", borderRadius: 42, height: "100%", padding: 26, display: "flex", flexDirection: "column", position: "relative", overflow: "hidden" }}>
           <div style={{ width: 110, height: 26, background: "#111", borderRadius: 99, margin: "-10px auto 18px" }} />
@@ -108,11 +113,11 @@ export function PhoneSlide({ slide }: SlideProps) {
             {done ? "Funded ✓ Machine on its way" : "Lend 50 €"}
           </motion.button>
           <AnimatePresence>
-            {done && <motion.div initial={{ scale: 0 }} animate={{ scale: 1, rotate: -8 }} exit={{ scale: 0 }} style={{ position: "absolute", top: 250, left: 60, right: 60, textAlign: "center", background: "var(--color-saffron)", borderRadius: 20, padding: 16, font: "900 30px var(--font-display)" }}>Amira is funded!</motion.div>}
+            {done && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} style={{ position: "absolute", top: 250, left: 60, right: 60, textAlign: "center", background: "var(--color-saffron)", borderRadius: 20, padding: 16, font: "900 30px var(--font-display)" }}>Amira is funded!</motion.div>}
           </AnimatePresence>
         </div>
       </motion.div>
-      <Restart dark onClick={() => { setRaised(1650); setLenders(11); }} style={{ right: 60, bottom: 30 }} />
+      <Restart dark onClick={() => { setRaised(1650); setLenders(11); setRun((r) => r + 1); }} style={{ right: 60, bottom: 30 }} />
     </Bg>
   );
 }
@@ -168,16 +173,19 @@ export function DragOrderSlide({ slide }: SlideProps) {
   const fresh = () => { let s = shuffle(d.steps); while (s.every((x, i) => x === d.steps[i])) s = shuffle(d.steps); return s; };
   const [items, setItems] = useState<string[]>(() => [...d.steps].reverse());
   const [checked, setChecked] = useState(false);
+  const [run, setRun] = useState(0);
   useEffect(() => { setItems(fresh()); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const fixOne = () => setItems((cur) => { const i = cur.findIndex((x, k) => x !== d.steps[k]); if (i < 0) return cur; const j = cur.indexOf(d.steps[i]); const b = [...cur]; [b[i], b[j]] = [b[j], b[i]]; return b; });
+  const stopAuto = useAutoplay([...d.steps.map((_, k) => [4500 + k * 1000, fixOne] as [number, () => void]), [4500 + d.steps.length * 1000 + 300, () => setChecked(true)]], run);
   const score = items.filter((x, i) => x === d.steps[i]).length;
-  const move = (i: number, dir: -1 | 1) => { const j = i + dir; if (j < 0 || j >= items.length) return; const b = [...items]; [b[i], b[j]] = [b[j], b[i]]; setItems(b); setChecked(false); };
+  const move = (i: number, dir: -1 | 1) => { stopAuto(); const j = i + dir; if (j < 0 || j >= items.length) return; const b = [...items]; [b[i], b[j]] = [b[j], b[i]]; setItems(b); setChecked(false); };
   return (
     <Bg dark>
       <Head slide={slide} dark size={72} w={640} />
       <Abs x={150} y={340} w={560}>
-        <Text dark size={30}>Drag the cards (or use the arrows) to rebuild the money&apos;s journey, then check.</Text>
+        <Text dark size={30}>Can the room rebuild the money&apos;s journey? The answer builds itself in a few seconds.</Text>
         <Rise d={0.4} style={{ display: "flex", gap: 14, marginTop: 36 }}>
-          <button className="btn" style={{ background: "var(--color-saffron)", color: "var(--color-ink)" }} onClick={() => setChecked(true)}>Check</button>
+          <button className="btn" style={{ background: "var(--color-saffron)", color: "var(--color-ink)" }} onClick={() => { stopAuto(); setChecked(true); }}>Check</button>
         </Rise>
         <AnimatePresence>
           {checked && (
@@ -189,12 +197,12 @@ export function DragOrderSlide({ slide }: SlideProps) {
         </AnimatePresence>
       </Abs>
       <Rise d={0.3} style={{ position: "absolute", left: 860, top: 110, width: 620 }}>
-        <Reorder.Group axis="y" values={items} onReorder={(v) => { setItems(v); setChecked(false); }} style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 16 }}>
+        <Reorder.Group axis="y" values={items} onReorder={(v) => { stopAuto(); setItems(v); setChecked(false); }} style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 16 }}>
           {items.map((it, i) => {
             const ok = checked && it === d.steps[i];
             const bad = checked && !ok;
             return (
-              <Reorder.Item key={it} value={it} whileDrag={{ scale: 1.05, boxShadow: "0 30px 60px rgba(0,0,0,.5)", rotate: -1 }}
+              <Reorder.Item key={it} value={it} whileDrag={{ scale: 1.05, boxShadow: "0 30px 60px rgba(0,0,0,.5)" }}
                 style={{ display: "flex", alignItems: "center", gap: 18, background: ok ? "var(--color-olive)" : bad ? "#5A2A1A" : "var(--color-cream)", color: ok || bad ? "var(--color-cream)" : "var(--color-ink)", borderRadius: 24, padding: "22px 24px", cursor: "grab", font: "700 28px var(--font-sans)", touchAction: "none" }}>
                 <span style={{ width: 44, height: 44, borderRadius: 12, display: "grid", placeItems: "center", background: "rgba(0,0,0,.08)", font: "800 20px var(--font-sans)" }}>{i + 1}</span>
                 <span style={{ flex: 1 }}>{it}</span>
@@ -207,7 +215,7 @@ export function DragOrderSlide({ slide }: SlideProps) {
           })}
         </Reorder.Group>
       </Rise>
-      <Restart dark onClick={() => { setItems(fresh()); setChecked(false); }} style={{ left: 150, right: "auto", bottom: 50 }} />
+      <Restart dark onClick={() => { setItems(fresh()); setChecked(false); setRun((r) => r + 1); }} style={{ left: 150, right: "auto", bottom: 50 }} />
     </Bg>
   );
 }
@@ -215,6 +223,8 @@ export function DragOrderSlide({ slide }: SlideProps) {
 /* ---------------- Rate switch: bank capital vs Jthour capital ---------------- */
 export function RateSwitchSlide({ slide }: SlideProps) {
   const [j, setJ] = useState(false);
+  const [run, setRun] = useState(0);
+  const stopAuto = useAutoplay([[3000, () => setJ(true)]], run);
   const rows = [
     { k: "Cost of money for the partner", a: 80, b: 6, la: "High: borrowed from banks", lb: "≈ 0: lent by Sami at 0%" },
     { k: "Rate paid by Amira", a: 90, b: 62, la: "~25%", lb: "Lower, committed by partners" },
@@ -224,7 +234,7 @@ export function RateSwitchSlide({ slide }: SlideProps) {
       <Head slide={slide} size={84} w={1300} />
       <Rise d={0.3} style={{ position: "absolute", left: 150, top: 300, display: "inline-flex", background: "var(--color-sand2)", borderRadius: 999, padding: 6 }}>
         {[false, true].map((v) => (
-          <button key={String(v)} className="btn" onClick={() => setJ(v)} style={{ position: "relative", background: "transparent", color: j === v ? "var(--color-cream)" : "var(--color-ink)", fontSize: 24 }}>
+          <button key={String(v)} className="btn" onClick={() => { stopAuto(); setJ(v); }} style={{ position: "relative", background: "transparent", color: j === v ? "var(--color-cream)" : "var(--color-ink)", fontSize: 24 }}>
             {j === v && <motion.span layoutId="ratepill" style={{ position: "absolute", inset: 0, borderRadius: 999, background: v ? "var(--color-olive)" : "var(--color-terra)" }} />}
             <span style={{ position: "relative" }}>{v ? "With Jthour capital" : "Today"}</span>
           </button>
@@ -244,7 +254,7 @@ export function RateSwitchSlide({ slide }: SlideProps) {
         ))}
       </Abs>
       <Rise d={0.9} style={{ position: "absolute", left: 150, top: 780, font: "600 26px var(--font-sans)", color: "var(--color-olive)" }}>Amira doesn&apos;t just get the loan. She gets a cheaper one.</Rise>
-      {j && <Restart onClick={() => setJ(false)} style={{ bottom: 40 }} />}
+      {j && <Restart onClick={() => { setJ(false); setRun((r) => r + 1); }} style={{ bottom: 40 }} />}
     </Bg>
   );
 }
