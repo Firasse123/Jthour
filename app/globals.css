@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "@fontsource/fraunces/600.css";
+@import "@fontsource/fraunces/900.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/noto-kufi-arabic/600.css";
+
+/* Design tokens: "Roots in the soil" */
+@theme {
+  --color-sand: #F2E6D0;
+  --color-sand2: #E8D6B4;
+  --color-cream: #FBF4E6;
+  --color-soil: #211915;
+  --color-soil2: #2E241D;
+  --color-terra: #C75B30;
+  --color-olive: #4E5D2F;
+  --color-leaf: #9DB05A;
+  --color-saffron: #F0B13A;
+  --color-ink: #1E1A16;
+  --color-muted: #6B5F52;
+  --color-dust: #A99A82;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-arabic: "Noto Kufi Arabic", sans-serif;
+}
+
+html, body { height: 100%; }
+body { margin: 0; background: #120E0B; color: var(--color-ink); font-family: var(--font-sans); overflow: hidden; }
+* { box-sizing: border-box; }
+
+.h-display { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.03em; line-height: .95; }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px; font: 600 20px var(--font-sans); }
+.btn { font: 600 22px var(--font-sans); padding: 16px 28px; border-radius: 999px; border: 0; cursor: pointer; transition: transform .2s, background .2s, box-shadow .2s; }
+.btn:hover { transform: translateY(-3px) scale(1.03); }
+.btn:active { transform: scale(.97); }
+.btn:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 4px solid var(--color-saffron); outline-offset: 4px; }
+.btn-dark { background: var(--color-ink); color: var(--color-sand); }
+.btn-terra { background: var(--color-terra); color: var(--color-cream); }
+.btn-ghost { background: transparent; border: 2px solid currentColor; font-size: 18px; padding: 12px 22px; }
+.restart { position: absolute; right: 70px; bottom: 90px; z-index: 6; }
+
+@keyframes shake { 15%{transform:translateX(-14px) rotate(-1.5deg)} 35%{transform:translateX(14px) rotate(1.5deg)} 55%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+.shake { animation: shake .55s; }
+@keyframes pulse { 50% { transform: scale(1.6); opacity: .5; } }
+@keyframes blink { 50% { fill: #3a1a10; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
