@@ -84,7 +84,7 @@ export function PhoneSlide({ slide, step }: SlideProps) {
     <Bg dark>
       <Head slide={slide} dark size={84} w={720} />
       <Abs x={150} y={360} w={620}>
-        <Text dark size={30}>See your region: who was funded, how many jobs were created, who is waiting right now. Join a community like “Kasserine diaspora in France”.</Text>
+        <Text dark size={30}>See your region: who was funded, how many jobs were created, who is waiting right now. Join a community like “People from Kasserine in France”.</Text>
         <Rise d={0.6} style={{ display: "flex", gap: 18, marginTop: 40 }}>
           {[["34", "funded in Kasserine"], ["52", "jobs created"], ["7", "waiting now"]].map(([n, l]) => (
             <div key={l} style={{ background: "var(--color-soil2)", borderRadius: 22, padding: "18px 22px" }}>

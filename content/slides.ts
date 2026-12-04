@@ -31,7 +31,7 @@ export const meta = {
 export const sections = [
   { n: 1, title: "Amira", summary: "A seamstress the bank turned away.", speaker: "Firas" },
   { n: 2, title: "The problem", summary: "Banks ignore the interior. Microloans cost ~25%.", speaker: "Firas" },
-  { n: 3, title: "The diaspora paradox", summary: "~9 billion TND a year, mostly spent on consumption.", speaker: "Firas" },
+  { n: 3, title: "The paradox of Tunisians abroad", summary: "~9 billion TND a year, mostly spent on consumption.", speaker: "Firas" },
   { n: 4, title: "The solution", summary: "Jthour: lend to your hometown, at zero interest.", speaker: "Firas" },
   { n: 5, title: "Trust", summary: "Licensed partners, full transparency.", speaker: "Youssef" },
   { n: 6, title: "Business model", summary: "Lenders earn 0. Jthour earns a fee on every loan.", speaker: "Youssef" },
@@ -47,7 +47,7 @@ export const slides: Slide[] = [
   },
   {
     id: "plan", kind: "plan", section: 0, speaker: "Firas", title: "8 roots, one story.",
-    notes: "Our pitch has eight parts. I'll take you through Amira's story, the problem, the diaspora paradox and our solution. Then Youssef covers trust, the business model, competition and impact.",
+    notes: "Our pitch has eight parts. I'll take you through Amira's story, the problem, the paradox of Tunisians abroad and our solution. Then Youssef covers trust, the business model, competition and impact.",
   },
 
   /* ---------------- 1 · AMIRA ---------------- */
@@ -84,11 +84,11 @@ export const slides: Slide[] = [
     notes: "But there are two problems. First, it's expensive: the average effective rate is around 25%. (Next: second problem.) Second, institutions are limited by their own capital: they borrow at high cost, and that cost ends up with the borrower.",
   },
 
-  /* ---------------- 3 · DIASPORA PARADOX ---------------- */
+  /* ---------------- 3 · THE PARADOX OF TUNISIANS ABROAD ---------------- */
   {
     id: "remit", kind: "remittances", section: 3, speaker: "Firas", title: "Now, the paradox.",
     data: { value: 9, unit: "billion TND", label: "sent home by Tunisians abroad in 2025", gdp: 7 },
-    notes: "Now here's the paradox. In 2025, Tunisians living abroad, what we call the diaspora, sent almost 9 billion dinars back home. More than 7% of our GDP. So the money exists, and it's already flowing toward these regions.",
+    notes: "Now here's the paradox. In 2025, Tunisians living abroad sent almost 9 billion dinars back home. More than 7% of our GDP. So the money exists, and it's already flowing toward these regions.",
   },
   {
     id: "where", steps: 1, kind: "where", section: 3, speaker: "Firas", title: "Where does it go?",
@@ -188,10 +188,10 @@ export const slides: Slide[] = [
     id: "roadmap", steps: 2, kind: "roadmap", section: 8, speaker: "Youssef", title: "Roadmap.",
     data: { phases: [
       { k: "Pilot", v: "1 partner · Kasserine and Siliana · 100 entrepreneurs" },
-      { k: "Growth", v: "All interior governorates · diaspora in France, Italy, Germany, Canada" },
+      { k: "Growth", v: "All interior governorates · Tunisians in France, Italy, Germany, Canada" },
       { k: "Expansion", v: "More partners · cooperative loans · companies funding whole regions" },
     ] },
-    notes: "Three phases. Pilot: one partner, Kasserine and Siliana, 100 entrepreneurs. (Next) Growth: all interior governorates and diaspora communities abroad. (Next) Expansion: more partners, group loans, and companies funding whole regions through CSR.",
+    notes: "Three phases. Pilot: one partner, Kasserine and Siliana, 100 entrepreneurs. (Next) Growth: all interior governorates and Tunisian communities abroad. (Next) Expansion: more partners, group loans, and companies funding whole regions through CSR.",
   },
 
   /* ---------------- CLOSING ---------------- */
