@@ -35,7 +35,7 @@ export function ClosingSlide({ slide, step }: SlideProps) {
   }, [step]);
   return (
     <Bg dark>
-      <Head slide={slide} dark size={84} w={700} chip="Back to Amira" />
+      <Head slide={slide} dark size={84} w={700} chip="Back to Latifa" />
       <Abs x={150} y={380} w={680}><Text dark size={34}>{slide.text}</Text></Abs>
       <Rise d={0.5} style={{ position: "absolute", left: 150, top: 620 }}>
         <span className="h-display" style={{ fontSize: 96, color: yes ? "var(--color-saffron)" : "var(--color-cream)" }}>{yes}/50</span>

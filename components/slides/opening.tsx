@@ -122,7 +122,7 @@ export function PlanSlide({ slide }: SlideProps) {
       <Rise d={0.4} style={{ position: "absolute", right: 120, top: 120, width: 480 }}>
         <motion.div style={{ background: "var(--color-cream)", borderRadius: 28, padding: 34, boxShadow: "0 30px 60px rgba(0,0,0,.35)", minHeight: 220 }} aria-live="polite">
           <div style={{ font: "700 18px var(--font-sans)", color: "var(--color-terra)" }}>{s ? `Section ${String(s.n).padStart(2, "0")} · ${s.speaker}` : "8 sections"}</div>
-          <div className="h-display" style={{ fontSize: 44, marginTop: 10, lineHeight: 1.05 }}>{s ? s.title : "Every section grows from Amira's story."}</div>
+          <div className="h-display" style={{ fontSize: 44, marginTop: 10, lineHeight: 1.05 }}>{s ? s.title : "Every section grows from Latifa's story."}</div>
           <div style={{ font: "500 19px var(--font-sans)", color: "var(--color-muted)", marginTop: 14 }}>{s ? s.summary : "Firas: sections 1–4 · Youssef: sections 5–8"}</div>
         </motion.div>
       </Rise>

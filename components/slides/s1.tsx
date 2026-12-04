@@ -2,10 +2,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Abs, Bg, Head, Rise, Text, fmt, useCount, type SlideProps } from "./common";
-import { AmiraWorkshop } from "./illustrations";
+import { LatifaWorkshop } from "./illustrations";
 
 /* ---------------- Sewing machine: hold to sew, it breaks, upgrade it ---------------- */
-export function AmiraSlide({ slide, step }: SlideProps) {
+export function LatifaSlide({ slide, step }: SlideProps) {
   const needle = useRef<SVGGElement>(null), wheel = useRef<SVGGElement>(null), fabric = useRef<SVGRectElement>(null), stitch = useRef<SVGLineElement>(null), machRef = useRef<SVGSVGElement>(null);
   const st = useRef({ sewing: false, dist: 0, phase: 0, health: 100, last: 0, raf: 0, made: 0 });
   const [made, setMade] = useState(0);
@@ -92,11 +92,11 @@ export function AmiraSlide({ slide, step }: SlideProps) {
         )}
       </AnimatePresence>
       <Rise d={0.2} style={{ position: "absolute", right: 90, top: 60, width: 300, height: 210 }}>
-        <div style={{ width: "100%", height: "100%", borderRadius: 28, overflow: "hidden", boxShadow: "0 24px 50px rgba(80,50,20,.22)", border: "4px solid #FBF4E6" }}><AmiraWorkshop /></div>
+        <div style={{ width: "100%", height: "100%", borderRadius: 28, overflow: "hidden", boxShadow: "0 24px 50px rgba(80,50,20,.22)", border: "4px solid #FBF4E6" }}><LatifaWorkshop /></div>
       </Rise>
 
       <Rise d={0.3} style={{ position: "absolute", left: 640, top: 250, width: 900, height: 560 }}>
-        <svg ref={machRef} viewBox="0 0 900 560" width={900} height={560} role="img" aria-label="Amira's sewing machine">
+        <svg ref={machRef} viewBox="0 0 900 560" width={900} height={560} role="img" aria-label="Latifa's sewing machine">
           <defs>
             <pattern id="fab" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#E9B7A3" /><path d="M0 20H40M20 0V40" stroke="#D99A82" strokeWidth="2" /></pattern>
             <clipPath id="fabClip"><rect x="40" y="430" width="820" height="70" rx="6" /></clipPath>

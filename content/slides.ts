@@ -29,7 +29,7 @@ export const meta = {
 };
 
 export const sections = [
-  { n: 1, title: "Amira", summary: "A seamstress the bank turned away.", speaker: "Firas" },
+  { n: 1, title: "Latifa", summary: "A seamstress the bank turned away.", speaker: "Firas" },
   { n: 2, title: "The problem", summary: "Banks ignore the interior. Microloans cost ~25%.", speaker: "Firas" },
   { n: 3, title: "The paradox of Tunisians abroad", summary: "~9 billion TND a year, mostly spent on consumption.", speaker: "Firas" },
   { n: 4, title: "The solution", summary: "Jthour: lend to your hometown, at zero interest.", speaker: "Firas" },
@@ -47,14 +47,14 @@ export const slides: Slide[] = [
   },
   {
     id: "plan", kind: "plan", section: 0, speaker: "Firas", title: "8 roots, one story.",
-    notes: "Our pitch has eight parts. I'll take you through Amira's story, the problem, the paradox of Tunisians abroad and our solution. Then Youssef covers trust, the business model, competition and impact.",
+    notes: "Our pitch has eight parts. I'll take you through Latifa's story, the problem, the paradox of Tunisians abroad and our solution. Then Youssef covers trust, the business model, competition and impact.",
   },
 
-  /* ---------------- 1 · AMIRA ---------------- */
+  /* ---------------- 1 · LATIFA ---------------- */
   {
-    id: "amira", steps: 2, kind: "amira", section: 1, speaker: "Firas", title: "Meet Amira.",
+    id: "amira", steps: 2, kind: "amira", section: 1, speaker: "Firas", title: "Meet Latifa.",
     text: "34. Seamstress in Kasserine. One old machine that breaks down every two weeks.",
-    notes: "Let me start with someone. Imagine Amira. She's 34 and lives in Kasserine. Wedding dresses, school uniforms, curtains. (Next: the machine starts sewing, then breaks.) Her old machine breaks down every two weeks. (Next: she gets 3,000 TND, the new machine sews twice as fast.)",
+    notes: "Let me start with someone. Imagine Latifa. She's 34 and lives in Kasserine. Wedding dresses, school uniforms, curtains. (Next: the machine starts sewing, then breaks.) Her old machine breaks down every two weeks. (Next: she gets 3,000 TND, the new machine sews twice as fast.)",
   },
   {
     id: "need", kind: "need", section: 1, speaker: "Firas", title: "3,000 TND. That's it.",
@@ -69,9 +69,9 @@ export const slides: Slide[] = [
 
   /* ---------------- 2 · THE PROBLEM ---------------- */
   {
-    id: "map", kind: "map", section: 2, speaker: "Firas", title: "Amira is not an exception.",
+    id: "map", kind: "map", section: 2, speaker: "Firas", title: "Latifa is not an exception.",
     text: "Skills, ideas, the will to work. What's missing is capital.",
-    notes: "Amira's story isn't rare. It's the norm in our interior regions: Kasserine, Siliana, Sidi Bouzid, Kairouan, Tataouine. People there have skills and ideas. What they don't have is access to capital.",
+    notes: "Latifa's story isn't rare. It's the norm in our interior regions: Kasserine, Siliana, Sidi Bouzid, Kairouan, Tataouine. People there have skills and ideas. What they don't have is access to capital.",
   },
   {
     id: "mfi", kind: "bignumber", section: 2, speaker: "Firas", title: "“But microfinance exists.”",
@@ -98,7 +98,7 @@ export const slides: Slide[] = [
   {
     id: "onepct", steps: 1, kind: "onepercent", section: 3, speaker: "Firas", title: "What if just 1%…",
     data: { total: 9000000000, avgLoan: 3000 },
-    notes: "Imagine if just 1% of that money were lent to entrepreneurs like Amira. (Next: the slider moves to 1%.) That's 90 million dinars a year, enough for about 30,000 small businesses. The capital is already being sent home. It's just going to the wrong place.",
+    notes: "Imagine if just 1% of that money were lent to entrepreneurs like Latifa. (Next: the slider moves to 1%.) That's 90 million dinars a year, enough for about 30,000 small businesses. The capital is already being sent home. It's just going to the wrong place.",
   },
   {
     id: "attach", kind: "attachment", section: 3, speaker: "Firas", title: "“Where are you from?”",
@@ -115,25 +115,25 @@ export const slides: Slide[] = [
   {
     id: "actors", steps: 3, kind: "flipcards", section: 4, speaker: "Firas", title: "Three actors.",
     data: { cards: [
-      { front: "The entrepreneur", who: "Amira", back: "Goes to her local branch as usual. The loan officer creates her profile on Jthour." },
+      { front: "The entrepreneur", who: "Latifa", back: "Goes to her local branch as usual. The loan officer creates her profile on Jthour." },
       { front: "The lender", who: "Sami, Lyon", back: "Family from Kasserine. Picks his region and lends 50 €." },
       { front: "The partner", who: "Licensed microfinance", back: "Checks the project, gives the loan, collects repayments." },
     ] },
-    notes: "Three actors. (Next) Amira goes to her local branch; the loan officer creates her Jthour profile. (Next) Sami is a developer in Lyon, his family is from Kasserine: he lends 50 euros. (Next) And the licensed partner checks the project, gives the loan, collects repayments.",
+    notes: "Three actors. (Next) Latifa goes to her local branch; the loan officer creates her Jthour profile. (Next) Sami is a developer in Lyon, his family is from Kasserine: he lends 50 euros. (Next) And the licensed partner checks the project, gives the loan, collects repayments.",
   },
   {
     id: "phone", steps: 1, kind: "phone", section: 4, speaker: "Firas", title: "Your region, in your pocket.",
-    data: { region: "Kasserine", name: "Amira", job: "Seamstress", goal: 3000, step: 150 },
-    notes: "This is what makes us different. On Jthour you see your region: who was funded, how many jobs were created, who is waiting right now. (Next: lenders from Kasserine fund Amira.) Dozens of people each lend a little, and together they fund the machine.",
+    data: { region: "Kasserine", name: "Latifa", job: "Seamstress", goal: 3000, step: 150 },
+    notes: "This is what makes us different. On Jthour you see your region: who was funded, how many jobs were created, who is waiting right now. (Next: lenders from Kasserine fund Latifa.) Dozens of people each lend a little, and together they fund the machine.",
   },
   {
     id: "flow", steps: 4, kind: "flow", section: 4, speaker: "Firas", title: "How the money flows.",
-    data: { steps: ["Sami lends 50 € on Jthour", "The partner gives Amira her loan", "Amira repays every month", "Sami gets his money back", "He lends it again"] },
-    notes: "Step by step: Sami lends 50 euros. (Next) The partner gives Amira her loan. (Next) She repays monthly. (Next) Sami gets his money back. (Next) And he can lend it again. Sami doesn't donate. He lends. His 50 euros can help three, four, five entrepreneurs.",
+    data: { steps: ["Sami lends 50 € on Jthour", "The partner gives Latifa her loan", "Latifa repays every month", "Sami gets his money back", "He lends it again"] },
+    notes: "Step by step: Sami lends 50 euros. (Next) The partner gives Latifa her loan. (Next) She repays monthly. (Next) Sami gets his money back. (Next) And he can lend it again. Sami doesn't donate. He lends. His 50 euros can help three, four, five entrepreneurs.",
   },
   {
     id: "zero", steps: 1, kind: "rateswitch", section: 4, speaker: "Firas", title: "Zero interest → a cheaper loan.",
-    notes: "Now the key part: Sami lends at zero interest. For the partner, that's money that costs almost nothing. (Next) In exchange, partners commit to a lower rate on every Jthour loan. Amira doesn't just get the loan; she gets a cheaper one. Youssef will now show you why people can trust it, and how it becomes a business.",
+    notes: "Now the key part: Sami lends at zero interest. For the partner, that's money that costs almost nothing. (Next) In exchange, partners commit to a lower rate on every Jthour loan. Latifa doesn't just get the loan; she gets a cheaper one. Youssef will now show you why people can trust it, and how it becomes a business.",
   },
 
   /* ---------------- 5 · TRUST ---------------- */
@@ -142,7 +142,7 @@ export const slides: Slide[] = [
     data: { items: [
       { k: "We never pick borrowers", v: "Licensed, regulated partners do the checking, as they already do for 800,000 clients." },
       { k: "Full transparency", v: "Sami sees every repayment in real time." },
-      { k: "News from the field", v: "When the machine arrives, Sami gets a photo and a message from Amira." },
+      { k: "News from the field", v: "When the machine arrives, Sami gets a photo and a message from Latifa." },
     ] },
     notes: "Thank you, Firas. The first question anyone asks: why trust an app with your money? Three reasons. (Next) We never pick borrowers: licensed partners do. (Next) Full transparency: every repayment in real time. (Next) News from the field: a photo when the machine arrives. It isn't a donation that disappears. It's a relationship.",
   },
@@ -150,7 +150,7 @@ export const slides: Slide[] = [
   /* ---------------- 6 · BUSINESS MODEL ---------------- */
   {
     id: "whopays", steps: 1, kind: "whopays", section: 6, speaker: "Youssef", title: "Who pays our fee?",
-    notes: "Now, money. Lenders don't earn interest, but Jthour earns a fee on every loan. So who pays it? (Next) The partner, not Amira: it gets zero-interest money through us and shares part of that saving. The more good we do, the more we earn.",
+    notes: "Now, money. Lenders don't earn interest, but Jthour earns a fee on every loan. So who pays it? (Next) The partner, not Latifa: it gets zero-interest money through us and shares part of that saving. The more good we do, the more we earn.",
   },
   {
     id: "revenue", steps: 2, kind: "revenue", section: 6, speaker: "Youssef", title: "Three revenue streams.",
@@ -198,7 +198,7 @@ export const slides: Slide[] = [
   {
     id: "closing", steps: 1, kind: "closing", section: 9, speaker: "Youssef", title: "Fifty people said yes.",
     text: "She doesn't need a bank that said no. She needs fifty people from Kasserine who say yes.",
-    notes: "Let's go back to Amira. She doesn't need a bank that said no. (Next: fifty lenders light up.) She needs fifty people from Kasserine who say yes. That's Jthour. We're not asking people to donate. We're asking them to invest in their roots.",
+    notes: "Let's go back to Latifa. She doesn't need a bank that said no. (Next: fifty lenders light up.) She needs fifty people from Kasserine who say yes. That's Jthour. We're not asking people to donate. We're asking them to invest in their roots.",
   },
   {
     id: "thanks", kind: "thanks", section: 9, speaker: "Youssef", title: "Thank you!",

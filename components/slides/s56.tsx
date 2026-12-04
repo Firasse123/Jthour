@@ -52,7 +52,7 @@ export function SurveySlide({ slide }: SlideProps) {
 export function WhoPaysSlide({ slide, step }: SlideProps) {
   const shown = step >= 1;
   const opts = [
-    { id: "amira", t: "Amira", s: "the borrower", ok: false, a: "✗ Pays nothing extra: her rate actually goes down." },
+    { id: "amira", t: "Latifa", s: "the borrower", ok: false, a: "✗ Pays nothing extra: her rate actually goes down." },
     { id: "partner", t: "The partner", s: "the microfinance institution", ok: true, a: "✓ It gets zero-interest money through us and shares part of that saving." },
   ];
   return (

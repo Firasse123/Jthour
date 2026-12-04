@@ -38,7 +38,7 @@ Everything the audience sees or hears is in **`content/slides.ts`**:
 titles, texts, presenter notes (`notes`), the number of animations per slide (`steps`), numbers.
 Each slide has a `kind` that selects its visual in `components/registry.tsx`.
 
-Amira (a fictional character) is drawn as an original SVG illustration in `components/slides/illustrations.tsx` (`AmiraWorkshop`). To use a photo instead, put it in `public/` and replace `<AmiraWorkshop />` with `<img src="/your-file.jpg" style={{ width: "100%", height: "100%", objectFit: "cover" }} />`.
+Latifa (a fictional character) is drawn as an original SVG illustration in `components/slides/illustrations.tsx` (`LatifaWorkshop`). To use a photo instead, put it in `public/` and replace `<LatifaWorkshop />` with `<img src="/your-file.jpg" style={{ width: "100%", height: "100%", objectFit: "cover" }} />`.
 
 
 ## Phone ↔ PC sync (environment variables)

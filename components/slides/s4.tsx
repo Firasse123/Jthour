@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { meta } from "@/content/slides";
 import { Abs, Bg, Head, Rise, RootPath, Text, fmt, type SlideProps } from "./common";
-import { AmiraWorkshop } from "./illustrations";
+import { LatifaWorkshop } from "./illustrations";
 
 /* ---------------- Logo: roots converge ---------------- */
 export function LogoSlide({ slide }: SlideProps) {
@@ -68,7 +68,7 @@ export function FlipCardsSlide({ slide, step }: SlideProps) {
   );
 }
 
-/* ---------------- Phone mockup: Next → lenders fund Amira ---------------- */
+/* ---------------- Phone mockup: Next → lenders fund Latifa ---------------- */
 export function PhoneSlide({ slide, step }: SlideProps) {
   const d = slide.data as { region: string; name: string; job: string; goal: number; step: number };
   const [raised, setRaised] = useState(1650);
@@ -102,7 +102,7 @@ export function PhoneSlide({ slide, step }: SlideProps) {
           <div style={{ font: "600 15px var(--font-sans)", color: "var(--color-muted)" }}>📍 {d.region} · your region</div>
           <div className="h-display" style={{ fontSize: 36, marginTop: 6 }}>{d.name}</div>
           <div style={{ font: "500 17px var(--font-sans)", color: "var(--color-muted)" }}>{d.job} · professional machine</div>
-          <div style={{ height: 190, borderRadius: 22, marginTop: 16, overflow: "hidden" }}><AmiraWorkshop animated={false} label="Amira in her workshop" /></div>
+          <div style={{ height: 190, borderRadius: 22, marginTop: 16, overflow: "hidden" }}><LatifaWorkshop animated={false} label="Latifa in her workshop" /></div>
           <div style={{ display: "flex", justifyContent: "space-between", font: "700 20px var(--font-sans)", marginTop: 20 }}><span>{fmt(raised)} TND</span><span style={{ color: "var(--color-muted)" }}>/ {fmt(d.goal)}</span></div>
           <div style={{ height: 16, background: "#E2D0AE", borderRadius: 99, marginTop: 10, overflow: "hidden" }}>
             <motion.div animate={{ width: `${(raised / d.goal) * 100}%` }} transition={{ type: "spring", stiffness: 120 }} style={{ height: "100%", background: done ? "var(--color-olive)" : "var(--color-terra)", borderRadius: 99 }} />
@@ -115,7 +115,7 @@ export function PhoneSlide({ slide, step }: SlideProps) {
             {done ? "Funded ✓ Machine on its way" : "Lend 50 €"}
           </div>
           <AnimatePresence>
-            {done && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} style={{ position: "absolute", top: 250, left: 60, right: 60, textAlign: "center", background: "var(--color-saffron)", borderRadius: 20, padding: 16, font: "900 30px var(--font-display)" }}>Amira is funded!</motion.div>}
+            {done && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} style={{ position: "absolute", top: 250, left: 60, right: 60, textAlign: "center", background: "var(--color-saffron)", borderRadius: 20, padding: 16, font: "900 30px var(--font-display)" }}>Latifa is funded!</motion.div>}
           </AnimatePresence>
         </div>
       </motion.div>
@@ -162,7 +162,7 @@ export function RateSwitchSlide({ slide, step }: SlideProps) {
   const j = step >= 1;
   const rows = [
     { k: "Cost of money for the partner", a: 80, b: 6, la: "High: borrowed from banks", lb: "≈ 0: lent by Sami at 0%" },
-    { k: "Rate paid by Amira", a: 90, b: 62, la: "~25%", lb: "Lower, committed by partners" },
+    { k: "Rate paid by Latifa", a: 90, b: 62, la: "~25%", lb: "Lower, committed by partners" },
   ];
   return (
     <Bg>
@@ -188,7 +188,7 @@ export function RateSwitchSlide({ slide, step }: SlideProps) {
           </Rise>
         ))}
       </Abs>
-      <AnimatePresence>{j && <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ position: "absolute", left: 150, top: 780, font: "700 30px var(--font-sans)", color: "var(--color-olive)" }}>Amira doesn&apos;t just get the loan. She gets a cheaper one.</motion.div>}</AnimatePresence>
+      <AnimatePresence>{j && <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ position: "absolute", left: 150, top: 780, font: "700 30px var(--font-sans)", color: "var(--color-olive)" }}>Latifa doesn&apos;t just get the loan. She gets a cheaper one.</motion.div>}</AnimatePresence>
     </Bg>
   );
 }

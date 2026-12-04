@@ -2,10 +2,10 @@
 import type { CSSProperties } from "react";
 
 /**
- * Original flat illustration: Amira sewing in her workshop (fictional character).
+ * Original flat illustration: Latifa sewing in her workshop (fictional character).
  * Palette = presentation tokens. Scales to any box (preserveAspectRatio slice).
  */
-export function AmiraWorkshop({ style, animated = true, label = "Illustration: Amira sewing in her workshop in Kasserine" }: { style?: CSSProperties; animated?: boolean; label?: string }) {
+export function LatifaWorkshop({ style, animated = true, label = "Illustration: Latifa sewing in her workshop in Kasserine" }: { style?: CSSProperties; animated?: boolean; label?: string }) {
   return (
     <svg viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label} style={{ display: "block", width: "100%", height: "100%", ...style }}>
       <defs>
@@ -60,7 +60,7 @@ export function AmiraWorkshop({ style, animated = true, label = "Illustration: A
         </g>
         <rect x="204" y="99" width="34" height="4" rx="2" fill="#F0B13A" />
       </g>
-      {/* Amira: seated, sewing */}
+      {/* Latifa: seated, sewing */}
       <g>
         {/* chair */}
         <rect x="104" y="150" width="40" height="6" rx="2" fill="#6B4A33" />
