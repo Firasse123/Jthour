@@ -5,6 +5,10 @@ import { sections, type Slide } from "@/content/slides";
 
 export type SlideProps = { slide: Slide; step: number };
 
+/** One colour per presenter, used on the title, plan, team slide and overview. */
+export const SPEAKER_COLOR: Record<string, string> = { Firas: "#C75B30", Aziz: "#F0B13A", Youssef: "#9DB05A" };
+export const SPEAKER_TINT: Record<string, string> = { Firas: "#F0997B", Aziz: "#F6C46A", Youssef: "#C0D27E" };
+
 /** Fade + rise + unblur on slide entry. */
 export function Rise({ children, d = 0, style, className }: { children: ReactNode; d?: number; style?: CSSProperties; className?: string }) {
   return (

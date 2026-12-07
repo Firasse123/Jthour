@@ -162,7 +162,7 @@ export default function Deck() {
                   const se = sections.find((x) => x.n === s.section);
                   return (
                     <motion.button key={s.id} onClick={() => { setI(k); setOverview(false); }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: k * 0.015 }} whileHover={{ y: -6 }}
-                      style={{ aspectRatio: "16/9", border: 0, borderRadius: 18, padding: 18, cursor: "pointer", textAlign: "left", display: "flex", flexDirection: "column", justifyContent: "space-between", background: k === i ? "#F0B13A" : s.section > 4 && s.section < 9 ? "#2E3A1E" : s.section >= 1 && s.section <= 4 ? "#3A2219" : "#2E241D", color: k === i ? "#1E1A16" : "#F2E6D0", boxShadow: k === i ? "0 0 0 4px #F0B13A" : "none" }}>
+                      style={{ aspectRatio: "16/9", border: 0, borderRadius: 18, padding: 18, cursor: "pointer", textAlign: "left", display: "flex", flexDirection: "column", justifyContent: "space-between", background: k === i ? "#F2E6D0" : ({ Firas: "#3A2219", Aziz: "#3A2E14", Youssef: "#2E3A1E" } as Record<string, string>)[s.speaker] ?? "#2E241D", color: k === i ? "#1E1A16" : "#F2E6D0", boxShadow: k === i ? "0 0 0 4px #F0B13A" : "none" }}>
                       <small style={{ font: "600 13px var(--font-sans)", opacity: 0.8 }}>{pad(k + 1)} · {se ? se.title : s.section === 0 ? "Opening" : "Closing"}</small>
                       <span style={{ font: "900 22px/1.05 var(--font-display)" }}>{s.title}</span>
                     </motion.button>

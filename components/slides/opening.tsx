@@ -2,10 +2,10 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { meta, sections } from "@/content/slides";
-import { Abs, Bg, Head, Rise, RootPath, useAutoplay, type SlideProps } from "./common";
+import { Abs, Bg, Head, Rise, RootPath, SPEAKER_COLOR, SPEAKER_TINT, useAutoplay, type SlideProps } from "./common";
 
 const COLS = ["#C75B30", "#F0B13A", "#E8D3A8", "#9DB05A"];
-const DEFAULT_SEEDS = [[800, 5, 10], [300, 2, 6], [1300, 2, 6]];
+const DEFAULT_SEEDS = [[800, 4, 9], [270, 3, 7], [1330, 3, 7]];
 type Tip = { x: number; y: number; a: number; w: number; c: string; g: number };
 
 /** Generative roots that grow toward the pointer. Click to plant a seed. */
@@ -69,22 +69,23 @@ export function TitleSlide({ slide }: SlideProps) {
       </Abs>
       {/* Presenters: each name hangs from its own root, growing out of the soil */}
       {meta.presenters.map((n, k) => {
-        const x = k === 0 ? 300 : 1300;
+        const x = [270, 800, 1330][k];
         const [first, ...rest] = n.split(" ");
+        const c = SPEAKER_COLOR[first] ?? "#C75B30", t = SPEAKER_TINT[first] ?? "#F0997B";
         return (
-          <div key={n} style={{ position: "absolute", left: x - 190, top: 440, width: 380, pointerEvents: "none" }}>
-            <svg width={380} height={120} viewBox="0 0 380 120" style={{ display: "block" }} aria-hidden>
-              <motion.path d={`M190 0 C 190 40 ${k ? 220 : 160} 60 190 110`} fill="none" stroke="#F0B13A" strokeWidth={3} strokeDasharray="2 8" strokeLinecap="round"
-                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.2 + k * 0.4, duration: 0.9 }} />
-              <motion.circle cx={190} cy={0} r={9} fill="#F0B13A" initial={{ scale: 0 }} animate={{ scale: [0, 1.6, 1] }} transition={{ delay: 1 + k * 0.4, duration: 0.6 }}
-                style={{ filter: "drop-shadow(0 0 10px #F0B13A)" }} />
+          <div key={n} style={{ position: "absolute", left: x - 180, top: 440, width: 360, pointerEvents: "none" }}>
+            <svg width={360} height={110} viewBox="0 0 360 110" style={{ display: "block" }} aria-hidden>
+              <motion.path d={`M180 0 C 180 40 ${k === 1 ? 180 : k ? 210 : 150} 60 180 104`} fill="none" stroke={c} strokeWidth={3} strokeDasharray="2 8" strokeLinecap="round"
+                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.2 + k * 0.35, duration: 0.9 }} />
+              <motion.circle cx={180} cy={0} r={9} fill={c} initial={{ scale: 0 }} animate={{ scale: [0, 1.6, 1] }} transition={{ delay: 1 + k * 0.35, duration: 0.6 }}
+                style={{ filter: `drop-shadow(0 0 10px ${c})` }} />
             </svg>
-            <motion.div initial={{ opacity: 0, y: 30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 1.9 + k * 0.4, type: "spring", stiffness: 140, damping: 14 }}
-              style={{ margin: "0 auto", width: 360, textAlign: "center", background: "rgba(33,25,21,.82)", backdropFilter: "blur(6px)", border: `2px solid ${k ? "#9DB05A" : "#C75B30"}`, borderRadius: 28, padding: "22px 20px 20px", boxShadow: `0 0 40px ${k ? "rgba(157,176,90,.35)" : "rgba(199,91,48,.35)"}` }}>
-              <div style={{ font: "700 14px var(--font-sans)", letterSpacing: ".18em", color: k ? "#C0D27E" : "#F0997B" }}>PRESENTER {k + 1}</div>
-              <div className="h-display" style={{ fontSize: 54, color: "var(--color-cream)", marginTop: 8, lineHeight: 0.95 }}>{first}</div>
-              <div className="h-display" style={{ fontSize: 30, color: k ? "#C0D27E" : "#F0B13A", marginTop: 4 }}>{rest.join(" ")}</div>
-              <div style={{ font: "500 17px var(--font-sans)", color: "#E8DCC4", marginTop: 12 }}>{meta.roles[k]}</div>
+            <motion.div initial={{ opacity: 0, y: 30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 1.9 + k * 0.35, type: "spring", stiffness: 140, damping: 14 }}
+              style={{ margin: "0 auto", width: 330, textAlign: "center", background: "rgba(33,25,21,.84)", backdropFilter: "blur(6px)", border: `2px solid ${c}`, borderRadius: 28, padding: "20px 18px 18px", boxShadow: `0 0 40px ${c}55` }}>
+              <div style={{ font: "700 14px var(--font-sans)", letterSpacing: ".18em", color: t }}>PRESENTER {k + 1}</div>
+              <div className="h-display" style={{ fontSize: 50, color: "var(--color-cream)", marginTop: 8, lineHeight: 0.95 }}>{first}</div>
+              <div className="h-display" style={{ fontSize: 28, color: t, marginTop: 4 }}>{rest.join(" ")}</div>
+              <div style={{ font: "500 17px var(--font-sans)", color: "#E8DCC4", marginTop: 10 }}>{meta.roles[k]}</div>
             </motion.div>
           </div>
         );
@@ -105,7 +106,7 @@ export function PlanSlide({ slide }: SlideProps) {
         <RootPath d="M820 0 C 815 120 830 260 820 380" w={10} delay={0.3} dur={1} glow />
         {pos.map((p, k) => (
           <g key={k} style={{ opacity: hot === null || hot === k ? 1 : 0.25, transition: "opacity .3s" }}>
-            <RootPath d={`M820 380 C 820 470 ${p.x + 60} ${p.y - 140} ${p.x} ${p.y}`} color={k < 4 ? "#C75B30" : "#9DB05A"} w={hot === k ? 9 : 5} delay={0.9 + k * 0.12} dur={1.3} glow />
+            <RootPath d={`M820 380 C 820 470 ${p.x + 60} ${p.y - 140} ${p.x} ${p.y}`} color={SPEAKER_COLOR[sections[k].speaker]} w={hot === k ? 9 : 5} delay={0.9 + k * 0.12} dur={1.3} glow />
           </g>
         ))}
       </svg>
@@ -114,7 +115,7 @@ export function PlanSlide({ slide }: SlideProps) {
           onPointerEnter={() => { stopAuto(); setHot(k); }} onPointerLeave={() => setHot(null)} onFocus={() => { stopAuto(); setHot(k); }} onBlur={() => setHot(null)} onClick={() => { stopAuto(); setHot(k); }}
           initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.8 + k * 0.1, type: "spring" }}
           style={{ position: "absolute", left: p.x - 75, top: p.y - 17, width: 150, background: "none", border: 0, color: "var(--color-cream)", font: "600 19px var(--font-sans)", cursor: "pointer", textAlign: "center" }}>
-          <b style={{ display: "block", margin: "0 auto 14px", width: 34, height: 34, borderRadius: 99, background: k < 4 ? "#C75B30" : "#9DB05A", transform: hot === k ? "scale(1.35)" : "none", boxShadow: hot === k ? `0 0 0 14px ${k < 4 ? "rgba(199,91,48,.3)" : "rgba(157,176,90,.3)"}, 0 0 40px ${k < 4 ? "#C75B30" : "#9DB05A"}` : "none", transition: "all .3s" }} />
+          <b style={{ display: "block", margin: "0 auto 14px", width: 34, height: 34, borderRadius: 99, background: SPEAKER_COLOR[sections[k].speaker], transform: hot === k ? "scale(1.35)" : "none", boxShadow: hot === k ? `0 0 0 14px ${SPEAKER_COLOR[sections[k].speaker]}4D, 0 0 40px ${SPEAKER_COLOR[sections[k].speaker]}` : "none", transition: "all .3s" }} />
           <small style={{ display: "block", font: "500 15px var(--font-sans)", color: "var(--color-dust)", marginBottom: 4 }}>{String(k + 1).padStart(2, "0")}</small>
           {sections[k].title}
         </motion.button>
@@ -123,7 +124,7 @@ export function PlanSlide({ slide }: SlideProps) {
         <motion.div style={{ background: "var(--color-cream)", borderRadius: 28, padding: 34, boxShadow: "0 30px 60px rgba(0,0,0,.35)", minHeight: 220 }} aria-live="polite">
           <div style={{ font: "700 18px var(--font-sans)", color: "var(--color-terra)" }}>{s ? `Section ${String(s.n).padStart(2, "0")} · ${s.speaker}` : "8 sections"}</div>
           <div className="h-display" style={{ fontSize: 44, marginTop: 10, lineHeight: 1.05 }}>{s ? s.title : "Every section grows from Latifa's story."}</div>
-          <div style={{ font: "500 19px var(--font-sans)", color: "var(--color-muted)", marginTop: 14 }}>{s ? s.summary : "Firas: sections 1–4 · Youssef: sections 5–8"}</div>
+          <div style={{ font: "500 19px var(--font-sans)", color: "var(--color-muted)", marginTop: 14 }}>{s ? s.summary : "Firas 1–2 · Aziz 3–5 · Youssef 6–8"}</div>
         </motion.div>
       </Rise>
     </Bg>

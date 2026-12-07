@@ -147,7 +147,7 @@ function Remote({ code, rehearse, onLeave }: { code: string | null; rehearse: bo
       </div>
 
       <div style={{ marginTop: 12, font: "600 14px var(--font-sans)", color: "var(--color-saffron)" }}>
-        {pad(i + 1)} / {pad(slides.length)} · {sec ? sec.title : s.section === 0 ? "Opening" : "Closing"} · <span style={{ color: s.speaker === "Firas" ? "#F0997B" : "#C0DD97" }}>{s.speaker}</span>
+        {pad(i + 1)} / {pad(slides.length)} · {sec ? sec.title : s.section === 0 ? "Opening" : "Closing"} · <span style={{ color: ({ Firas: "#F0997B", Aziz: "#F6C46A", Youssef: "#C0DD97" } as Record<string, string>)[s.speaker] }}>{s.speaker}</span>
       </div>
       <div className="h-display" style={{ fontSize: 30, marginTop: 4 }}>{s.title}</div>
       {builds > 0 && (

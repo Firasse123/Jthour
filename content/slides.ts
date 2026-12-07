@@ -5,7 +5,7 @@
  * Keep each slide under ~40 words on screen.
  */
 
-export type Speaker = "Firas" | "Youssef";
+export type Speaker = "Firas" | "Aziz" | "Youssef";
 
 export type Slide = {
   id: string;
@@ -24,16 +24,16 @@ export const meta = {
   arabic: "جذور",
   tagline: "Invest in your roots.",
   kicker: "Community microlending · Tunisia",
-  presenters: ["Firas Guizani", "Youssef Gargouri"],
-  roles: ["The story & the solution", "Trust, business & impact"],
+  presenters: ["Firas Guizani", "Aziz Kchaou", "Youssef Gargouri"],
+  roles: ["The story & the problem", "Tunisians abroad & the solution", "Business model & impact"],
 };
 
 export const sections = [
   { n: 1, title: "Latifa", summary: "A seamstress the bank turned away.", speaker: "Firas" },
   { n: 2, title: "The problem", summary: "Banks ignore the interior. Microloans cost ~25%.", speaker: "Firas" },
-  { n: 3, title: "The paradox of Tunisians abroad", summary: "~9 billion TND a year, mostly spent on consumption.", speaker: "Firas" },
-  { n: 4, title: "The solution", summary: "Jthour: lend to your hometown, at zero interest.", speaker: "Firas" },
-  { n: 5, title: "Trust", summary: "Licensed partners, full transparency.", speaker: "Youssef" },
+  { n: 3, title: "The paradox of Tunisians abroad", summary: "~9 billion TND a year, mostly spent on consumption.", speaker: "Aziz" },
+  { n: 4, title: "The solution", summary: "Jthour: lend to your hometown, at zero interest.", speaker: "Aziz" },
+  { n: 5, title: "Trust", summary: "Licensed partners, full transparency.", speaker: "Aziz" },
   { n: 6, title: "Business model", summary: "Lenders earn 0. Jthour earns a fee on every loan.", speaker: "Youssef" },
   { n: 7, title: "Competition", summary: "Why not Kiva? Local identity.", speaker: "Youssef" },
   { n: 8, title: "Impact & roadmap", summary: "Jobs where they are needed most.", speaker: "Youssef" },
@@ -43,11 +43,11 @@ export const slides: Slide[] = [
   /* ---------------- OPENING ---------------- */
   {
     id: "title", kind: "title", section: 0, speaker: "Firas", title: "Jthour",
-    notes: "Good morning everyone. I'm Firas, and this is Youssef. Today we want to talk about money, about distance, and about the place you come from.",
+    notes: "Good morning everyone. I'm Firas, and these are Aziz and Youssef. Today we want to talk about money, about distance, and about the place you come from.",
   },
   {
     id: "plan", kind: "plan", section: 0, speaker: "Firas", title: "8 roots, one story.",
-    notes: "Our pitch has eight parts. I'll take you through Latifa's story, the problem, the paradox of Tunisians abroad and our solution. Then Youssef covers trust, the business model, competition and impact.",
+    notes: "Our pitch has eight parts. I'll take you through Latifa's story and the problem. Aziz will show you the paradox of Tunisians abroad, our solution and why people can trust it. Then Youssef covers the business model, competition and impact.",
   },
 
   /* ---------------- 1 · LATIFA ---------------- */
@@ -81,39 +81,39 @@ export const slides: Slide[] = [
   {
     id: "rate", steps: 1, kind: "gauge", section: 2, speaker: "Firas", title: "Two problems.",
     data: { value: 25 },
-    notes: "But there are two problems. First, it's expensive: the average effective rate is around 25%. (Next: second problem.) Second, institutions are limited by their own capital: they borrow at high cost, and that cost ends up with the borrower.",
+    notes: "But there are two problems. First, it's expensive: the average effective rate is around 25%. (Next: second problem.) Second, institutions are limited by their own capital: they borrow at high cost, and that cost ends up with the borrower. Aziz will now show you where the money actually is.",
   },
 
   /* ---------------- 3 · THE PARADOX OF TUNISIANS ABROAD ---------------- */
   {
-    id: "remit", kind: "remittances", section: 3, speaker: "Firas", title: "Now, the paradox.",
+    id: "remit", kind: "remittances", section: 3, speaker: "Aziz", title: "Now, the paradox.",
     data: { value: 9, unit: "billion TND", label: "sent home by Tunisians abroad in 2025", gdp: 7 },
-    notes: "Now here's the paradox. In 2025, Tunisians living abroad sent almost 9 billion dinars back home. More than 7% of our GDP. So the money exists, and it's already flowing toward these regions.",
+    notes: "Thank you, Firas. Now here's the paradox. In 2025, Tunisians living abroad sent almost 9 billion dinars back home. More than 7% of our GDP. So the money exists, and it's already flowing toward these regions.",
   },
   {
-    id: "where", steps: 1, kind: "where", section: 3, speaker: "Firas", title: "Where does it go?",
+    id: "where", steps: 1, kind: "where", section: 3, speaker: "Aziz", title: "Where does it go?",
     data: { today: ["Family support", "Building a house", "Summer holidays"], missing: ["Workshops", "Machines", "Local jobs"] },
     notes: "But where does it go? Mostly to consumption: family support, building a house, the summer holidays. It's love, but it's not investment. (Next: what's missing.) It doesn't create jobs.",
   },
   {
-    id: "onepct", steps: 1, kind: "onepercent", section: 3, speaker: "Firas", title: "What if just 1%…",
+    id: "onepct", steps: 1, kind: "onepercent", section: 3, speaker: "Aziz", title: "What if just 1%…",
     data: { total: 9000000000, avgLoan: 3000 },
     notes: "Imagine if just 1% of that money were lent to entrepreneurs like Latifa. (Next: the slider moves to 1%.) That's 90 million dinars a year, enough for about 30,000 small businesses. The capital is already being sent home. It's just going to the wrong place.",
   },
   {
-    id: "attach", kind: "attachment", section: 3, speaker: "Firas", title: "“Where are you from?”",
+    id: "attach", kind: "attachment", section: 3, speaker: "Aziz", title: "“Where are you from?”",
     text: "Not “Tunisia”. Siliana. Gafsa. My grandfather's village near Béja.",
     notes: "And there's one thing no spreadsheet measures: attachment. Ask a Tunisian engineer in Paris where they're from, they'll say Siliana, or their grandfather's village near Béja. People want to help their region. They just don't have a way they trust.",
   },
 
   /* ---------------- 4 · SOLUTION ---------------- */
   {
-    id: "logo", kind: "logo", section: 4, speaker: "Firas", title: "Jthour",
+    id: "logo", kind: "logo", section: 4, speaker: "Aziz", title: "Jthour",
     text: "A community microlending platform. Anyone, in Tunisia or abroad, lends small amounts to entrepreneurs in the region they care about, through licensed microfinance partners.",
     notes: "That's why we built Jthour, which means roots in Arabic. Anyone, in Tunisia or abroad, can lend small amounts to real entrepreneurs in their hometown, through licensed microfinance partners.",
   },
   {
-    id: "actors", steps: 3, kind: "flipcards", section: 4, speaker: "Firas", title: "Three actors.",
+    id: "actors", steps: 3, kind: "flipcards", section: 4, speaker: "Aziz", title: "Three actors.",
     data: { cards: [
       { front: "The entrepreneur", who: "Latifa", back: "Goes to her local branch as usual. The loan officer creates her profile on Jthour." },
       { front: "The lender", who: "Sami, Lyon", back: "Family from Kasserine. Picks his region and lends 50 €." },
@@ -122,35 +122,50 @@ export const slides: Slide[] = [
     notes: "Three actors. (Next) Latifa goes to her local branch; the loan officer creates her Jthour profile. (Next) Sami is a developer in Lyon, his family is from Kasserine: he lends 50 euros. (Next) And the licensed partner checks the project, gives the loan, collects repayments.",
   },
   {
-    id: "phone", steps: 1, kind: "phone", section: 4, speaker: "Firas", title: "Your region, in your pocket.",
+    id: "phone", steps: 1, kind: "phone", section: 4, speaker: "Aziz", title: "Your region, in your pocket.",
     data: { region: "Kasserine", name: "Latifa", job: "Seamstress", goal: 3000, step: 150 },
     notes: "This is what makes us different. On Jthour you see your region: who was funded, how many jobs were created, who is waiting right now. (Next: lenders from Kasserine fund Latifa.) Dozens of people each lend a little, and together they fund the machine.",
   },
   {
-    id: "flow", steps: 4, kind: "flow", section: 4, speaker: "Firas", title: "How the money flows.",
+    id: "flow", steps: 4, kind: "flow", section: 4, speaker: "Aziz", title: "How the money flows.",
     data: { steps: ["Sami lends 50 € on Jthour", "The partner gives Latifa her loan", "Latifa repays every month", "Sami gets his money back", "He lends it again"] },
     notes: "Step by step: Sami lends 50 euros. (Next) The partner gives Latifa her loan. (Next) She repays monthly. (Next) Sami gets his money back. (Next) And he can lend it again. Sami doesn't donate. He lends. His 50 euros can help three, four, five entrepreneurs.",
   },
   {
-    id: "zero", steps: 1, kind: "rateswitch", section: 4, speaker: "Firas", title: "Zero interest → a cheaper loan.",
-    notes: "Now the key part: Sami lends at zero interest. For the partner, that's money that costs almost nothing. (Next) In exchange, partners commit to a lower rate on every Jthour loan. Latifa doesn't just get the loan; she gets a cheaper one. Youssef will now show you why people can trust it, and how it becomes a business.",
+    id: "zero", steps: 1, kind: "rateswitch", section: 4, speaker: "Aziz", title: "Zero interest → a cheaper loan.",
+    notes: "Now the key part: Sami lends at zero interest. For the partner, that's money that costs almost nothing. (Next) In exchange, partners commit to a lower rate on every Jthour loan. Latifa doesn't just get the loan; she gets a cheaper one. Now, why would people trust it?",
   },
 
   /* ---------------- 5 · TRUST ---------------- */
   {
-    id: "trust", steps: 3, kind: "fragments", section: 5, speaker: "Youssef", title: "Why would Sami trust us?",
+    id: "trust", steps: 3, kind: "fragments", section: 5, speaker: "Aziz", title: "Why would Sami trust us?",
     data: { items: [
       { k: "We never pick borrowers", v: "Licensed, regulated partners do the checking, as they already do for 800,000 clients." },
       { k: "Full transparency", v: "Sami sees every repayment in real time." },
       { k: "News from the field", v: "When the machine arrives, Sami gets a photo and a message from Latifa." },
     ] },
-    notes: "Thank you, Firas. The first question anyone asks: why trust an app with your money? Three reasons. (Next) We never pick borrowers: licensed partners do. (Next) Full transparency: every repayment in real time. (Next) News from the field: a photo when the machine arrives. It isn't a donation that disappears. It's a relationship.",
+    notes: "The first question anyone asks: why trust an app with your money? Three reasons. (Next) We never pick borrowers: licensed partners do. (Next) Full transparency: every repayment in real time. (Next) News from the field: a photo when the machine arrives. It isn't a donation that disappears. It's a relationship. Youssef will now show you how Jthour becomes a real business.",
   },
 
   /* ---------------- 6 · BUSINESS MODEL ---------------- */
   {
+    id: "bmc", steps: 3, kind: "bmc", section: 6, speaker: "Youssef", title: "Business Model Canvas",
+    data: {
+      partners: ["Licensed microfinance institutions (e.g. Enda Tamweel)", "Payment providers", "Associations of Tunisians abroad"],
+      activities: ["Run the platform and app", "Onboard partners and profiles", "Grow the lender community", "Impact reporting"],
+      resources: ["Tech platform (web + app)", "Partner network", "Trust and brand", "Our team"],
+      value: ["Lenders: invest in your hometown, get your money back, see everything", "Entrepreneurs: cheaper loans, more funding", "Partners: 0% capital, new clients"],
+      relationships: ["Photos and news from the field", "Region communities", "Self-service app"],
+      channels: ["Mobile app and website", "Facebook groups and associations abroad", "Partner branches", "Summer return season"],
+      segments: ["Tunisians abroad (lenders)", "Tunisians at home who care about a region", "Micro-entrepreneurs in interior regions", "Microfinance institutions"],
+      costs: ["Tech development and servers", "Team", "Marketing to Tunisians abroad", "Payment fees and compliance"],
+      revenue: ["~4% platform fee per loan, paid by the partner", "Partner subscriptions", "Optional lender tips", "Later: CSR impact packages"],
+    },
+    notes: "Thank you, Aziz. Here is our whole business on one page. (Next) Who we serve and what we offer: Tunisians abroad who want to invest in their hometown, entrepreneurs who need cheaper loans, and partners who need cheap capital. (Next) How we deliver: licensed microfinance partners, our platform, and a community of lenders. (Next) And the money: our costs stay light, and we earn a fee on every loan, plus subscriptions and tips.",
+  },
+  {
     id: "whopays", steps: 1, kind: "whopays", section: 6, speaker: "Youssef", title: "Who pays our fee?",
-    notes: "Now, money. Lenders don't earn interest, but Jthour earns a fee on every loan. So who pays it? (Next) The partner, not Latifa: it gets zero-interest money through us and shares part of that saving. The more good we do, the more we earn.",
+    notes: "So, money. Lenders don't earn interest, but Jthour earns a fee on every loan. So who pays it? (Next) The partner, not Latifa: it gets zero-interest money through us and shares part of that saving. The more good we do, the more we earn.",
   },
   {
     id: "revenue", steps: 2, kind: "revenue", section: 6, speaker: "Youssef", title: "Three revenue streams.",
@@ -195,6 +210,15 @@ export const slides: Slide[] = [
   },
 
   /* ---------------- CLOSING ---------------- */
+  {
+    id: "team", kind: "team", section: 9, speaker: "Youssef", title: "The team behind Jthour",
+    data: { members: [
+      { name: "Firas Guizani", role: "CTO", tasks: ["Builds the platform and mobile app", "Payments, data and security", "Impact dashboard"] },
+      { name: "Aziz Kchaou", role: "CEO", tasks: ["Strategy and vision", "Partnerships with microfinance institutions", "Regulation and fundraising"] },
+      { name: "Youssef Gargouri", role: "COO · Head of Growth", tasks: ["Community of Tunisians abroad", "Marketing and lender experience", "Operations and impact reporting"] },
+    ] },
+    notes: "Before we finish, the team. Firas is our CTO: he builds the platform, the app and the payment system. Aziz is our CEO: strategy and partnerships with microfinance institutions. And I'm the COO: I grow the community of Tunisians abroad and run operations.",
+  },
   {
     id: "closing", steps: 1, kind: "closing", section: 9, speaker: "Youssef", title: "Fifty people said yes.",
     text: "She doesn't need a bank that said no. She needs fifty people from Kasserine who say yes.",

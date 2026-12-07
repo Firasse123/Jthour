@@ -9,6 +9,7 @@ import { FlipCardsSlide, FlowSlide, LogoSlide, PhoneSlide, RateSwitchSlide } fro
 import { FragmentsSlide, RevenueSlide, ScenarioSlide, SurveySlide, WhoPaysSlide } from "./slides/s56";
 import { ImpactSlide, KivaSlide, RoadmapSlide } from "./slides/s78";
 import { ClosingSlide, TakeawaysSlide, ThanksSlide } from "./slides/closing";
+import { BmcSlide, TeamSlide } from "./slides/bmc";
 
 /** Maps a slide `kind` (from content/slides.ts) to its component. */
 export const registry: Record<string, ComponentType<SlideProps>> = {
@@ -21,5 +22,5 @@ export const registry: Record<string, ComponentType<SlideProps>> = {
   whopays: WhoPaysSlide, revenue: RevenueSlide, scenario: ScenarioSlide,
   kiva: KivaSlide,
   impact: ImpactSlide, roadmap: RoadmapSlide,
-  takeaways: TakeawaysSlide, closing: ClosingSlide, thanks: ThanksSlide,
+  takeaways: TakeawaysSlide, bmc: BmcSlide, team: TeamSlide, closing: ClosingSlide, thanks: ThanksSlide,
 };

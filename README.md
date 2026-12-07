@@ -1,6 +1,6 @@
 # Jthour · Invest in your roots
 
-Interactive pitch presentation (26 slides) with a presenter space and a phone remote.
+Interactive pitch presentation (28 slides) with a presenter space and a phone remote.
 Built with Next.js (App Router), TypeScript, Tailwind CSS and Framer Motion.
 
 ## Run locally
