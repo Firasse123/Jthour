@@ -20,7 +20,7 @@ export type Slide = {
 };
 
 export const meta = {
-  name: "Jthour",
+  name: "Roots",
   arabic: "جذور",
   tagline: "Invest in your roots.",
   kicker: "Community microlending · Tunisia",
@@ -32,9 +32,9 @@ export const sections = [
   { n: 1, title: "Latifa", summary: "A seamstress the bank turned away.", speaker: "Firas" },
   { n: 2, title: "The problem", summary: "Banks ignore the interior. Microloans cost ~25%.", speaker: "Firas" },
   { n: 3, title: "The paradox of Tunisians abroad", summary: "~9 billion TND a year, mostly spent on consumption.", speaker: "Aziz" },
-  { n: 4, title: "The solution", summary: "Jthour: lend to your hometown, at zero interest.", speaker: "Aziz" },
+  { n: 4, title: "The solution", summary: "Roots: lend to your hometown, at zero interest.", speaker: "Aziz" },
   { n: 5, title: "Trust", summary: "Licensed partners, full transparency.", speaker: "Aziz" },
-  { n: 6, title: "Business model", summary: "Lenders earn 0. Jthour earns a fee on every loan.", speaker: "Youssef" },
+  { n: 6, title: "Business model", summary: "Lenders earn 0. Roots earns a fee on every loan.", speaker: "Youssef" },
   { n: 7, title: "Competition", summary: "Why not Kiva? Local identity.", speaker: "Youssef" },
   { n: 8, title: "Impact & roadmap", summary: "Jobs where they are needed most.", speaker: "Youssef" },
 ] as const;
@@ -42,7 +42,7 @@ export const sections = [
 export const slides: Slide[] = [
   /* ---------------- OPENING ---------------- */
   {
-    id: "title", kind: "title", section: 0, speaker: "Firas", title: "Jthour",
+    id: "title", kind: "title", section: 0, speaker: "Firas", title: "Roots",
     notes: "Good morning everyone. I'm Firas, and these are Aziz and Youssef. Today we want to talk about money, about distance, and about the place you come from.",
   },
   {
@@ -108,32 +108,32 @@ export const slides: Slide[] = [
 
   /* ---------------- 4 · SOLUTION ---------------- */
   {
-    id: "logo", kind: "logo", section: 4, speaker: "Aziz", title: "Jthour",
+    id: "logo", kind: "logo", section: 4, speaker: "Aziz", title: "Roots",
     text: "A community microlending platform. Anyone, in Tunisia or abroad, lends small amounts to entrepreneurs in the region they care about, through licensed microfinance partners.",
-    notes: "That's why we built Jthour, which means roots in Arabic. Anyone, in Tunisia or abroad, can lend small amounts to real entrepreneurs in their hometown, through licensed microfinance partners.",
+    notes: "That's why we built Roots, in Arabic: Jdhour. Anyone, in Tunisia or abroad, can lend small amounts to real entrepreneurs in their hometown, through licensed microfinance partners.",
   },
   {
     id: "actors", steps: 3, kind: "flipcards", section: 4, speaker: "Aziz", title: "Three actors.",
     data: { cards: [
-      { front: "The entrepreneur", who: "Latifa", back: "Goes to her local branch as usual. The loan officer creates her profile on Jthour." },
+      { front: "The entrepreneur", who: "Latifa", back: "Goes to her local branch as usual. The loan officer creates her profile on Roots." },
       { front: "The lender", who: "Sami, Lyon", back: "Family from Kasserine. Picks his region and lends 50 €." },
       { front: "The partner", who: "Licensed microfinance", back: "Checks the project, gives the loan, collects repayments." },
     ] },
-    notes: "Three actors. (Next) Latifa goes to her local branch; the loan officer creates her Jthour profile. (Next) Sami is a developer in Lyon, his family is from Kasserine: he lends 50 euros. (Next) And the licensed partner checks the project, gives the loan, collects repayments.",
+    notes: "Three actors. (Next) Latifa goes to her local branch; the loan officer creates her Roots profile. (Next) Sami is a developer in Lyon, his family is from Kasserine: he lends 50 euros. (Next) And the licensed partner checks the project, gives the loan, collects repayments.",
   },
   {
     id: "phone", steps: 1, kind: "phone", section: 4, speaker: "Aziz", title: "Your region, in your pocket.",
     data: { region: "Kasserine", name: "Latifa", job: "Seamstress", goal: 3000, step: 150 },
-    notes: "This is what makes us different. On Jthour you see your region: who was funded, how many jobs were created, who is waiting right now. (Next: lenders from Kasserine fund Latifa.) Dozens of people each lend a little, and together they fund the machine.",
+    notes: "This is what makes us different. On Roots you see your region: who was funded, how many jobs were created, who is waiting right now. (Next: lenders from Kasserine fund Latifa.) Dozens of people each lend a little, and together they fund the machine.",
   },
   {
     id: "flow", steps: 4, kind: "flow", section: 4, speaker: "Aziz", title: "How the money flows.",
-    data: { steps: ["Sami lends 50 € on Jthour", "The partner gives Latifa her loan", "Latifa repays every month", "Sami gets his money back", "He lends it again"] },
+    data: { steps: ["Sami lends 50 € on Roots", "The partner gives Latifa her loan", "Latifa repays every month", "Sami gets his money back", "He lends it again"] },
     notes: "Step by step: Sami lends 50 euros. (Next) The partner gives Latifa her loan. (Next) She repays monthly. (Next) Sami gets his money back. (Next) And he can lend it again. Sami doesn't donate. He lends. His 50 euros can help three, four, five entrepreneurs.",
   },
   {
     id: "zero", steps: 1, kind: "rateswitch", section: 4, speaker: "Aziz", title: "Zero interest → a cheaper loan.",
-    notes: "Now the key part: Sami lends at zero interest. For the partner, that's money that costs almost nothing. (Next) In exchange, partners commit to a lower rate on every Jthour loan. Latifa doesn't just get the loan; she gets a cheaper one. Now, why would people trust it?",
+    notes: "Now the key part: Sami lends at zero interest. For the partner, that's money that costs almost nothing. (Next) In exchange, partners commit to a lower rate on every Roots loan. Latifa doesn't just get the loan; she gets a cheaper one. Now, why would people trust it?",
   },
 
   /* ---------------- 5 · TRUST ---------------- */
@@ -144,7 +144,7 @@ export const slides: Slide[] = [
       { k: "Full transparency", v: "Sami sees every repayment in real time." },
       { k: "News from the field", v: "When the machine arrives, Sami gets a photo and a message from Latifa." },
     ] },
-    notes: "The first question anyone asks: why trust an app with your money? Three reasons. (Next) We never pick borrowers: licensed partners do. (Next) Full transparency: every repayment in real time. (Next) News from the field: a photo when the machine arrives. It isn't a donation that disappears. It's a relationship. Youssef will now show you how Jthour becomes a real business.",
+    notes: "The first question anyone asks: why trust an app with your money? Three reasons. (Next) We never pick borrowers: licensed partners do. (Next) Full transparency: every repayment in real time. (Next) News from the field: a photo when the machine arrives. It isn't a donation that disappears. It's a relationship. Youssef will now show you how Roots becomes a real business.",
   },
 
   /* ---------------- 6 · BUSINESS MODEL ---------------- */
@@ -165,7 +165,7 @@ export const slides: Slide[] = [
   },
   {
     id: "whopays", steps: 1, kind: "whopays", section: 6, speaker: "Youssef", title: "Who pays our fee?",
-    notes: "So, money. Lenders don't earn interest, but Jthour earns a fee on every loan. So who pays it? (Next) The partner, not Latifa: it gets zero-interest money through us and shares part of that saving. The more good we do, the more we earn.",
+    notes: "So, money. Lenders don't earn interest, but Roots earns a fee on every loan. So who pays it? (Next) The partner, not Latifa: it gets zero-interest money through us and shares part of that saving. The more good we do, the more we earn.",
   },
   {
     id: "revenue", steps: 2, kind: "revenue", section: 6, speaker: "Youssef", title: "Three revenue streams.",
@@ -185,7 +185,7 @@ export const slides: Slide[] = [
   /* ---------------- 7 · COMPETITION ---------------- */
   {
     id: "kiva", steps: 1, kind: "kiva", section: 7, speaker: "Youssef", title: "“Isn't this Kiva?”",
-    notes: "Some of you are thinking: isn't this Kiva? Kiva proved the model: almost two million people lend at zero interest, about 96% of loans are repaid. But it's global: you lend to a stranger. (Next: zoom into Kasserine.) Jthour is local: your own town, in Arabic and French. Attachment is our advantage.",
+    notes: "Some of you are thinking: isn't this Kiva? Kiva proved the model: almost two million people lend at zero interest, about 96% of loans are repaid. But it's global: you lend to a stranger. (Next: zoom into Kasserine.) Roots is local: your own town, in Arabic and French. Attachment is our advantage.",
   },
 
   /* ---------------- 8 · IMPACT & ROADMAP ---------------- */
@@ -211,7 +211,7 @@ export const slides: Slide[] = [
 
   /* ---------------- CLOSING ---------------- */
   {
-    id: "team", kind: "team", section: 9, speaker: "Youssef", title: "The team behind Jthour",
+    id: "team", kind: "team", section: 9, speaker: "Youssef", title: "The team behind Roots",
     data: { members: [
       { name: "Firas Guizani", role: "CEO", tasks: ["Strategy and vision", "Partnerships with microfinance institutions", "Regulation and fundraising"] },
       { name: "Aziz Kchaou", role: "CTO", tasks: ["Builds the platform and mobile app", "Payments, data and security", "Impact dashboard"] },
@@ -222,7 +222,7 @@ export const slides: Slide[] = [
   {
     id: "closing", steps: 1, kind: "closing", section: 9, speaker: "Youssef", title: "Fifty people said yes.",
     text: "She doesn't need a bank that said no. She needs fifty people from Kasserine who say yes.",
-    notes: "Let's go back to Latifa. She doesn't need a bank that said no. (Next: fifty lenders light up.) She needs fifty people from Kasserine who say yes. That's Jthour. We're not asking people to donate. We're asking them to invest in their roots.",
+    notes: "Let's go back to Latifa. She doesn't need a bank that said no. (Next: fifty lenders light up.) She needs fifty people from Kasserine who say yes. That's Roots. We're not asking people to donate. We're asking them to invest in their roots.",
   },
   {
     id: "thanks", kind: "thanks", section: 9, speaker: "Youssef", title: "Thank you!",

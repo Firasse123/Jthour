@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Jthour · Invest in your roots",
+  title: "Roots · Invest in your roots",
   description: "Community microlending pitch by Firas Guizani and Youssef Gargouri.",
 };
 

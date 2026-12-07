@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { meta } from "@/content/slides";
 import { Abs, Bg, Head, Rise, RootPath, Text, fmt, type SlideProps } from "./common";
+import { RootsWordmark } from "./logo";
 import { LatifaWorkshop } from "./illustrations";
 
 /* ---------------- Logo: roots converge ---------------- */
@@ -20,10 +21,10 @@ export function LogoSlide({ slide }: SlideProps) {
       </svg>
       <motion.div initial={{ scale: 0.6, opacity: 0, filter: "blur(12px)" }} animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }} transition={{ delay: 0.4, duration: 0.9, type: "spring" }}
         style={{ position: "absolute", left: 0, right: 0, top: 70, textAlign: "center" }}>
-        <div className="h-display" style={{ fontSize: 190, color: "var(--color-cream)" }}>{slide.title}</div>
+        <RootsWordmark size={190} ink="var(--color-cream)" delay={0.5} label={slide.title} />
         <div style={{ marginTop: 6, display: "flex", justifyContent: "center", gap: 18, alignItems: "baseline" }}>
           <span style={{ fontFamily: "var(--font-arabic)", fontSize: 54, color: "var(--color-saffron)" }}>{meta.arabic}</span>
-          <span style={{ font: "600 30px var(--font-sans)", color: "var(--color-dust)" }}>means “roots”</span>
+          <span style={{ font: "600 30px var(--font-sans)", color: "var(--color-dust)" }}>is “roots” in Arabic</span>
         </div>
       </motion.div>
       <Rise d={1} style={{ position: "absolute", left: 280, right: 280, top: 390, textAlign: "center" }}>
@@ -157,7 +158,7 @@ export function FlowSlide({ slide, step }: SlideProps) {
   );
 }
 
-/* ---------------- Rate switch: Next → with Jthour capital ---------------- */
+/* ---------------- Rate switch: Next → with Roots capital ---------------- */
 export function RateSwitchSlide({ slide, step }: SlideProps) {
   const j = step >= 1;
   const rows = [
@@ -171,7 +172,7 @@ export function RateSwitchSlide({ slide, step }: SlideProps) {
         {[false, true].map((v) => (
           <span key={String(v)} className="btn" style={{ position: "relative", background: "transparent", color: j === v ? "var(--color-cream)" : "var(--color-ink)", fontSize: 24, cursor: "default" }}>
             {j === v && <motion.span layoutId="ratepill" style={{ position: "absolute", inset: 0, borderRadius: 999, background: v ? "var(--color-olive)" : "var(--color-terra)" }} />}
-            <span style={{ position: "relative" }}>{v ? "With Jthour capital" : "Today"}</span>
+            <span style={{ position: "relative" }}>{v ? "With Roots capital" : "Today"}</span>
           </span>
         ))}
       </Rise>

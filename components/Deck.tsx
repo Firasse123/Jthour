@@ -122,7 +122,7 @@ export default function Deck() {
           </svg>
           {sec && (
             <div style={{ position: "absolute", right: 40, top: 30, font: "600 16px var(--font-sans)", color: "rgba(160,140,110,.9)", zIndex: 5, pointerEvents: "none" }}>
-              {pad(sec.n)} {sec.title} · {slide.speaker}
+              {pad(sec.n)} {sec.title}
             </div>
           )}
         </div>

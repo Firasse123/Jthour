@@ -2,6 +2,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { meta, sections } from "@/content/slides";
+import { RootsWordmark } from "./logo";
 import { Abs, Bg, Head, Rise, RootPath, SPEAKER_COLOR, SPEAKER_TINT, useAutoplay, type SlideProps } from "./common";
 
 const COLS = ["#C75B30", "#F0B13A", "#E8D3A8", "#9DB05A"];
@@ -48,17 +49,14 @@ export function RootsCanvas({ ground = 440, height = 900, seeds = DEFAULT_SEEDS 
 }
 
 export function TitleSlide({ slide }: SlideProps) {
-  const letters = meta.name.split("");
   return (
     <Bg dark>
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 440, background: "var(--color-sand)" }} />
       <RootsCanvas />
       <Abs x={150} y={96} style={{ pointerEvents: "none" }}>
         <Rise><span className="chip" style={{ background: "var(--color-ink)", color: "var(--color-sand)" }}>{meta.kicker}</span></Rise>
-        <h1 className="h-display" aria-label={slide.title} style={{ fontSize: 220, lineHeight: 0.85, marginTop: 28, letterSpacing: "-0.04em" }}>
-          {letters.map((l, k) => (
-            <motion.span key={k} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 80, rotate: 8 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.2 + k * 0.08 }}>{l}</motion.span>
-          ))}
+        <h1 style={{ margin: "34px 0 0", fontWeight: "normal" }}>
+          <RootsWordmark size={220} label={slide.title} />
         </h1>
       </Abs>
       <Abs x={1000} y={120} w={450} style={{ textAlign: "right", pointerEvents: "none" }}>
@@ -122,9 +120,9 @@ export function PlanSlide({ slide }: SlideProps) {
       ))}
       <Rise d={0.4} style={{ position: "absolute", right: 120, top: 120, width: 480 }}>
         <motion.div style={{ background: "var(--color-cream)", borderRadius: 28, padding: 34, boxShadow: "0 30px 60px rgba(0,0,0,.35)", minHeight: 220 }} aria-live="polite">
-          <div style={{ font: "700 18px var(--font-sans)", color: "var(--color-terra)" }}>{s ? `Section ${String(s.n).padStart(2, "0")} · ${s.speaker}` : "8 sections"}</div>
+          <div style={{ font: "700 18px var(--font-sans)", color: "var(--color-terra)" }}>{s ? `Section ${String(s.n).padStart(2, "0")}` : "8 sections"}</div>
           <div className="h-display" style={{ fontSize: 44, marginTop: 10, lineHeight: 1.05 }}>{s ? s.title : "Every section grows from Latifa's story."}</div>
-          <div style={{ font: "500 19px var(--font-sans)", color: "var(--color-muted)", marginTop: 14 }}>{s ? s.summary : "Firas 1–2 · Aziz 3–5 · Youssef 6–8"}</div>
+          <div style={{ font: "500 19px var(--font-sans)", color: "var(--color-muted)", marginTop: 14 }}>{s ? s.summary : "From one seamstress to a whole region."}</div>
         </motion.div>
       </Rise>
     </Bg>

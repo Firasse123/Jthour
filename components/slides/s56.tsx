@@ -58,7 +58,7 @@ export function WhoPaysSlide({ slide, step }: SlideProps) {
   return (
     <Bg>
       <Head slide={slide} size={110} w={1300} />
-      <Rise d={0.2} style={{ position: "absolute", left: 150, top: 300, font: "600 30px var(--font-sans)", color: "var(--color-olive)" }}>Lenders earn 0%. Jthour earns a fee on every loan.</Rise>
+      <Rise d={0.2} style={{ position: "absolute", left: 150, top: 300, font: "600 30px var(--font-sans)", color: "var(--color-olive)" }}>Lenders earn 0%. Roots earns a fee on every loan.</Rise>
       <Abs x={150} y={400} w={1300} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 34 }}>
         {opts.map((o, k) => (
           <motion.div key={o.id} initial={{ opacity: 0, y: 40 }} animate={{ opacity: shown && !o.ok ? 0.55 : 1, y: 0, scale: shown && o.ok ? 1.03 : 1 }} transition={{ delay: shown ? 0 : 0.3 + k * 0.15, type: "spring", stiffness: 120 }}

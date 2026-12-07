@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Abs, Bg, Head, Rise, RootPath, Text, type SlideProps } from "./common";
 
-/* ---------------- Kiva vs Jthour: global → local ---------------- */
+/* ---------------- Kiva vs Roots: global → local ---------------- */
 export function KivaSlide({ slide, step }: SlideProps) {
   const local = step >= 1;
   const pts = Array.from({ length: 14 }).map((_, k) => { const a = k * 2.399; const r = 60 + ((k * 37) % 160); return { x: 1110 + Math.cos(a) * r, y: 450 + Math.sin(a) * r * 0.9 }; });
@@ -19,7 +19,7 @@ export function KivaSlide({ slide, step }: SlideProps) {
               </>
             ) : (
               <>
-                <div className="h-display" style={{ fontSize: 56, color: "var(--color-saffron)" }}>Jthour: local.</div>
+                <div className="h-display" style={{ fontSize: 56, color: "var(--color-saffron)" }}>Roots: local.</div>
                 <Text dark d={0} size={28} style={{ marginTop: 16 }}>You fund your own town, in Arabic and French, with people from your region. Attachment is our advantage.</Text>
               </>
             )}
