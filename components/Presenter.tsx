@@ -90,7 +90,9 @@ function Remote({ code, rehearse, onLeave }: { code: string | null; rehearse: bo
   useEffect(() => {
     if (!code || got) return;
     sendRef.current({ t: "hello" });
-    const h = setInterval(() => sendRef.current({ t: "hello" }), 4000);
+    // ntfy.sh allows ~250 messages a day: say hello a few times only, not in a fast loop
+    let n = 0;
+    const h = setInterval(() => { if (++n <= 6) sendRef.current({ t: "hello" }); }, 10000);
     return () => clearInterval(h);
   }, [code, got, status]);
 
@@ -127,7 +129,7 @@ function Remote({ code, rehearse, onLeave }: { code: string | null; rehearse: bo
   const builds = s.steps ?? 0;
   const moreBuilds = step < builds;
   const sec = sections.find((x) => x.n === s.section);
-  const statusText = rehearse ? "Rehearsal mode · notes only" : got ? "Connected to the projection" : status === "live" ? "Online · waiting for the projection…" : status === "error" ? "Connection problem: try another Wi‑Fi or a hotspot" : "Connecting…";
+  const statusText = rehearse ? "Rehearsal mode · notes only" : got ? "Connected to the projection" : status === "live" ? "Online · waiting for the projection…" : status === "limited" ? "Free relay's daily limit reached: try tomorrow or use mobile data" : status === "error" ? "Connection problem: try another Wi‑Fi or a hotspot" : "Connecting…";
   const dot = rehearse ? "#A99A82" : status === "live" && got ? "#9DB05A" : status === "error" ? "#C75B30" : "#F0B13A";
 
   return (

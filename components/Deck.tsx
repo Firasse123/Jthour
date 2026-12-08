@@ -184,7 +184,7 @@ export default function Deck() {
                   <div className="h-display" style={{ fontSize: 34, marginTop: 8 }}>Scan the code, or open /presenter and type:</div>
                   <div style={{ font: "800 54px var(--font-sans)", letterSpacing: ".18em", marginTop: 14 }}>{code}</div>
                   <div style={{ font: "500 15px var(--font-sans)", color: "var(--color-muted)", marginTop: 10 }}>
-                    {status === "live" ? "Online. Both devices need internet." : status === "error" ? "Sync couldn't connect. Try another Wi‑Fi or a phone hotspot." : "Connecting…"}
+                    {status === "live" ? "Online. Both devices need internet." : status === "limited" ? "The free relay's daily limit is reached. Put the phone on mobile data, or try again later." : status === "error" ? "Sync couldn't connect. Try another Wi‑Fi or a phone hotspot." : "Connecting…"}
                   </div>
                   <button className="btn btn-dark" style={{ marginTop: 20 }} onClick={() => setShowQr(false)}>Start the presentation</button>
                 </div>

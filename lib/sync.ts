@@ -10,7 +10,7 @@ export type Msg =
   | { t: "prev" }
   | { t: "hello" };
 
-export type SyncStatus = "off" | "connecting" | "live" | "local" | "error";
+export type SyncStatus = "off" | "connecting" | "live" | "local" | "error" | "limited";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export function makeCode(): string {
@@ -96,7 +96,9 @@ export function useSync(code: string | null, onMsg: (m: Msg) => void) {
   const send = (m: Msg) => {
     try { bc.current?.postMessage(m); } catch { /* ignore */ }
     chan.current?.send({ type: "broadcast", event: "msg", payload: m });
-    if (topic.current) fetch(`${NTFY}/${topic.current}`, { method: "POST", body: JSON.stringify({ from: ME, m }) }).catch(() => {});
+    if (topic.current) fetch(`${NTFY}/${topic.current}`, { method: "POST", body: JSON.stringify({ from: ME, m }) })
+      .then((r) => { if (r.status === 429) setStatus("limited"); })
+      .catch(() => setStatus("error"));
   };
   return { send, status };
 }
