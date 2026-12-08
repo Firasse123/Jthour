@@ -215,9 +215,9 @@ export const slides: Slide[] = [
     data: { members: [
       { name: "Firas Guizani", role: "CEO", tasks: ["Strategy and vision", "Partnerships with microfinance institutions", "Regulation and fundraising"] },
       { name: "Aziz Kchaou", role: "CTO", tasks: ["Builds the platform and mobile app", "Payments, data and security", "Impact dashboard"] },
-      { name: "Youssef Gargouri", role: "COO · Head of Growth", tasks: ["Community of Tunisians abroad", "Marketing and lender experience", "Operations and impact reporting"] },
+      { name: "Youssef Gargouri", role: "CFO", tasks: ["Business model and pricing", "Budget and financial forecasts", "Financial and impact reporting"] },
     ] },
-    notes: "Before we finish, the team. Firas is our CEO: strategy and partnerships with microfinance institutions. Aziz is our CTO: he builds the platform, the app and the payment system. And I'm the COO: I grow the community of Tunisians abroad and run operations.",
+    notes: "Before we finish, the team. Firas is our CEO: strategy and partnerships with microfinance institutions. Aziz is our CTO: he builds the platform, the app and the payment system. And I'm the CFO: I handle the business model, the budget and our financial and impact reporting.",
   },
   {
     id: "closing", steps: 1, kind: "closing", section: 9, speaker: "Youssef", title: "Fifty people said yes.",
